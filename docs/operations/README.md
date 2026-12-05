@@ -15,5 +15,5 @@ recover safely.
 | Verification lanes and fixture expectations | [Testing](testing.md) |
 | Mac mini release, smoke, and rollback | [Deployment](deployment.md) |
 | Centralized-auth inventory, backup, mapping, cutover, and rollback | [Access cutover](access-cutover.md) |
-| CLI and HTTP client npm releases | [npm packages](npm-packages.md) |
+| CLI and HTTP client versions and changelog | [Packages](packages.md) |
 | Create and triage Linear issues | [Issues](issues.md) |

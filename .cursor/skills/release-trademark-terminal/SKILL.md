@@ -7,7 +7,7 @@ description: Cut a Trademark Terminal release. Bumps VERSION, updates CHANGELOG.
 
 GitHub Actions owns deploy. Every push to `main` deploys after Quality
 succeeds for that commit. This skill bumps `VERSION` and writes the
-changelog. It does not publish npm packages, and `VERSION` does not select
+changelog. Nothing publishes npm packages, and `VERSION` does not select
 the deploy.
 
 Do not SSH to the Mac mini. Do not run `bun run deploy` from a laptop. Do not
@@ -20,8 +20,7 @@ rollback. A dispatch `ref` is a SHA on `main`.
 2. Read `VERSION`. Bump it as semver (`MAJOR.MINOR.PATCH`). Patch for fixes,
    minor for additive product work, major for a breaking caller or website
    contract. Do not bump `@tmterminal/cli` or `@tmterminal/http-client` here.
-   Package versions have their own `release:check` path. Changing a package
-   means bumping its version in the same PR.
+   Package versions have their own `release:check` path.
 3. Collect Conventional Commits on `main` since the last dated version heading
    in `CHANGELOG.md`.
 4. Move those bullets from `## Unreleased` into a new `## X.Y.Z - YYYY-MM-DD`
@@ -41,6 +40,5 @@ Stack` with the SHA. Rollback is a dispatch `ref` of a known-good SHA on
 
 ## Out of scope
 
-- npm package publishes
 - Editing production secrets
 - Importing a USPTO source ZIP

@@ -6,9 +6,9 @@ status.
 
 ## Install
 
-```sh
-bun add @tmterminal/http-client
-```
+This is a private workspace package and is no longer published to npm. The
+last release, `@tmterminal/http-client@6.0.0`, stays installable but gets no
+updates.
 
 ## Use
 

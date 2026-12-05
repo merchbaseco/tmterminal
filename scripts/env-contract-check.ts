@@ -41,9 +41,9 @@ const platformLiteralNames = new Set([
   "NODE_ENV",
 ]);
 
-// Read on end users' machines by the published @tmterminal/cli, or provided by
-// the runtime/bundler for its own purposes. Out of the schema by design:
-// renaming one would break a published contract or the tooling itself.
+// Read on end users' machines by @tmterminal/cli (still installed from its last
+// npm release), or provided by the runtime/bundler for its own purposes. Out of
+// the schema by design: renaming one would break the CLI contract or the tooling.
 const outOfContractNames = new Set([
   "MERCHBASE_API_KEY",
   "TMTERMINAL_BASE_URL",

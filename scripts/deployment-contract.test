@@ -209,10 +209,10 @@ grep -qF 'production_checkout: /Users/zknicker/srv/tmterminal' "$deployment_work
 grep -qF 'deploy_command: CI_OP_TOKEN="$DEPLOY_AGENT_PRODUCTION_OP_TOKEN" bun run deploy' "$deployment_workflow"
 grep -qF 'health_urls: https://tmterminal-api.merchbase.co/health/live' "$deployment_workflow"
 grep -qF 'runner: self-hosted' "$deployment_workflow"
-grep -qF 'published_packages: packages/http-client:@tmterminal/http-client,packages/cli:@tmterminal/cli' "$deployment_workflow"
-grep -qF 'publish_provenance: true' "$deployment_workflow"
-grep -qF 'release_token_env_name: RELEASE_AGENT_TOOLING_OP_TOKEN' "$deployment_workflow"
-grep -qF 'release_switch_env_name: TMTERMINAL_RESOLVE_RELEASE_TOKENS' "$deployment_workflow"
+if grep -qE 'published_packages|release_token_env_name|release_switch_env_name' "$deployment_workflow"; then
+  echo "the deploy workflow still configures npm publishing" >&2
+  exit 1
+fi
 grep -qF 'git merge-base --is-ancestor' "$deployment_workflow"
 if grep -qF 'paths:' "$deployment_workflow"; then
   echo "the deploy workflow still filters pushes by path" >&2
