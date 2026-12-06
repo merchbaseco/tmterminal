@@ -1,5 +1,6 @@
 {
   "name": "@tmterminal/cli",
+  "private": true,
   "version": "6.0.0",
   "description": "Command-line access to Trademark Terminal exact lookup, search, and listing-text screening",
   "repository": {
@@ -9,9 +10,6 @@
   },
   "homepage": "https://github.com/merchbaseco/tmterminal#readme",
   "bugs": "https://github.com/merchbaseco/tmterminal/issues",
-  "publishConfig": {
-    "access": "public"
-  },
   "type": "module",
   "files": [
     "dist",
@@ -21,8 +19,7 @@
     "tt": "dist/tt.js"
   },
   "scripts": {
-    "build": "rm -rf dist && bun build src/tt.ts --outdir dist --target bun",
-    "prepack": "bun run build"
+    "build": "rm -rf dist && bun build src/tt.ts --outdir dist --target bun"
   },
   "devDependencies": {
     "@tmterminal/http-client": "workspace:*",

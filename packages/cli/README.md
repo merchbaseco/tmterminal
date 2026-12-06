@@ -5,11 +5,10 @@ United States trademarks, resolves exact identities, and screens listing text.
 
 ## Install
 
-The CLI requires Bun 1.3.5 or newer.
-
-```sh
-bun add --global @tmterminal/cli
-```
+The CLI requires Bun 1.3.5 or newer. It is no longer published to npm; the
+last release, `@tmterminal/cli@6.0.0`, stays installable but gets no updates.
+From a Trademark Terminal checkout, build it with
+`bun run --cwd packages/cli build`.
 
 Store a suite-wide `mbk_v1` Merchbase machine credential in the shared macOS Keychain entry:
 

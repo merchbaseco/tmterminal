@@ -73,8 +73,7 @@ acceptance follows
 The committed `.env.schema` is the contract. Varlock resolves values from
 1Password. There is no `.env` file. `VARLOCK_ENV` is `production`,
 `development`, or `test`. GitHub Actions stores
-`GH_DEPLOY_AGENT_PRODUCTION_OP_TOKEN` and
-`GH_RELEASE_AGENT_TOOLING_OP_TOKEN`. Everything else comes from the schema.
+`GH_DEPLOY_AGENT_PRODUCTION_OP_TOKEN`. Everything else comes from the schema.
 
 ## Release
 
@@ -85,11 +84,10 @@ The committed `.env.schema` is the contract. Varlock resolves values from
 - `VERSION` is the product version the website shows. Bump it with the
   `release-trademark-terminal` skill. Do not deploy from a laptop.
 
-## Published packages
+## Client and CLI packages
 
-- `@tmterminal/http-client` (`packages/http-client`), then `@tmterminal/cli`
-  (`packages/cli`).
-- Changing a package means bumping its version in the same PR.
+- `@tmterminal/http-client` (`packages/http-client`) and `@tmterminal/cli`
+  (`packages/cli`) are private workspace packages. Nothing publishes them to npm.
 
 ## Verification
 

@@ -1,5 +1,6 @@
 {
   "name": "@tmterminal/http-client",
+  "private": true,
   "version": "6.0.0",
   "description": "Typed HTTP client for the Trademark Terminal API",
   "repository": {
@@ -9,9 +10,6 @@
   },
   "homepage": "https://github.com/merchbaseco/tmterminal#readme",
   "bugs": "https://github.com/merchbaseco/tmterminal/issues",
-  "publishConfig": {
-    "access": "public"
-  },
   "type": "module",
   "files": [
     "dist"
@@ -23,8 +21,7 @@
     }
   },
   "scripts": {
-    "build": "tsdown src/index.ts --format esm --dts --clean",
-    "prepack": "bun run build"
+    "build": "tsdown src/index.ts --format esm --dts --clean"
   },
   "dependencies": {
     "@trpc/client": "11.18.0",
