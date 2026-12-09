@@ -202,7 +202,13 @@ grep -qF 'name: Deploy Stack' "$deployment_workflow"
 grep -qF 'workflows: [Quality]' "$deployment_workflow"
 grep -qF 'github.event.workflow_run.conclusion == '"'"'success'"'"'' "$deployment_workflow"
 grep -qF 'uses: merchbaseco/workflows/.github/workflows/deploy-service.yml@main' "$deployment_workflow"
-grep -qF 'secrets: inherit' "$deployment_workflow"
+# SEC-51: the production token is passed by name and resolves from the
+# `production` environment (main only); nothing inherits every secret.
+grep -qF 'GH_DEPLOY_AGENT_PRODUCTION_OP_TOKEN: ${{ secrets.GH_DEPLOY_AGENT_PRODUCTION_OP_TOKEN }}' "$deployment_workflow"
+if grep -qF 'secrets: inherit' "$deployment_workflow"; then
+  echo "the deploy workflow still passes every secret with secrets: inherit" >&2
+  exit 1
+fi
 grep -qF 'group: tmterminal-production' "$deployment_workflow"
 grep -qF 'cancel-in-progress: false' "$deployment_workflow"
 grep -qF 'production_checkout: /Users/zknicker/srv/tmterminal' "$deployment_workflow"
@@ -247,9 +253,16 @@ if grep -qF -- '--env-file' "$deployment_workflow"; then
   exit 1
 fi
 
-# Quality resolves install credentials through the schema, not github.token.
+# Quality runs for pull requests, so it gets the two install keys as plain
+# repository secrets and no 1Password token at all (SEC-51), and never the
+# ambient github.token.
 quality_workflow="$root/.github/workflows/quality.yml"
-grep -qF 'CI_OP_TOKEN: ${{ secrets.GH_DEPLOY_AGENT_PRODUCTION_OP_TOKEN }}' "$quality_workflow"
+grep -qF 'MERCHBASE_GITHUB_NPM_TOKEN: ${{ secrets.MERCHBASE_GITHUB_NPM_TOKEN }}' "$quality_workflow"
+grep -qF 'MERCHBASE_HUGEICONS_LICENSE_KEY: ${{ secrets.MERCHBASE_HUGEICONS_LICENSE_KEY }}' "$quality_workflow"
+if grep -qE 'OP_TOKEN|secrets: inherit' "$quality_workflow"; then
+  echo "Quality can reach a 1Password token; pull-request CI must hold only the install keys" >&2
+  exit 1
+fi
 grep -qF 'timeout-minutes: 5' "$quality_workflow"
 if grep -qF '${{ github.token }}' "$quality_workflow"; then
   echo "Quality still installs private packages with the ambient github.token" >&2

@@ -46,7 +46,7 @@ never edit it. The repo-owned scripts:
 `.claude/settings.json` runs `bootstrap.sh claude` in cloud sessions only;
 `.cursor/environment.json` installs with `bootstrap.sh cursor-install` and
 starts with `bootstrap.sh cursor`. Every secret resolves through
-`CLOUD_AGENTS_DEVELOPMENT_OP_TOKEN` (CI uses `CI_OP_TOKEN`).
+`CLOUD_AGENTS_DEVELOPMENT_OP_TOKEN` (the deploy job uses `CI_OP_TOKEN`).
 
 Run and screenshot the app on Claude cloud:
 
@@ -72,8 +72,10 @@ acceptance follows
 
 The committed `.env.schema` is the contract. Varlock resolves values from
 1Password. There is no `.env` file. `VARLOCK_ENV` is `production`,
-`development`, or `test`. GitHub Actions stores
-`GH_DEPLOY_AGENT_PRODUCTION_OP_TOKEN`. Everything else comes from the schema.
+`development`, or `test`. GitHub Actions keeps
+`GH_DEPLOY_AGENT_PRODUCTION_OP_TOKEN` in the `production` environment (main
+only), and Quality gets just the two install keys as repository secrets.
+Everything else comes from the schema.
 
 ## Release
 
