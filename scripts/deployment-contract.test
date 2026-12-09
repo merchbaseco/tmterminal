@@ -253,16 +253,18 @@ if grep -qF -- '--env-file' "$deployment_workflow"; then
   exit 1
 fi
 
-# Quality runs for pull requests, so it gets the two install keys as plain
-# repository secrets and no 1Password token at all (SEC-51), and never the
-# ambient github.token.
+# Quality resolves install credentials through the schema, not github.token,
+# with the CI identity, which reads only the CI vault. Pull-request CI never
+# holds the production token (SEC-51).
 quality_workflow="$root/.github/workflows/quality.yml"
-grep -qF 'MERCHBASE_GITHUB_NPM_TOKEN: ${{ secrets.MERCHBASE_GITHUB_NPM_TOKEN }}' "$quality_workflow"
-grep -qF 'MERCHBASE_HUGEICONS_LICENSE_KEY: ${{ secrets.MERCHBASE_HUGEICONS_LICENSE_KEY }}' "$quality_workflow"
-if grep -qE 'OP_TOKEN|secrets: inherit' "$quality_workflow"; then
-  echo "Quality can reach a 1Password token; pull-request CI must hold only the install keys" >&2
+grep -qF 'GH_CI_OP_TOKEN: ${{ secrets.GH_CI_OP_TOKEN }}' "$quality_workflow"
+if grep -qE 'GH_DEPLOY_AGENT_PRODUCTION_OP_TOKEN|secrets: inherit' "$quality_workflow"; then
+  echo "Quality can reach the production token; pull-request CI must hold only the CI identity" >&2
   exit 1
 fi
+for credential in 'GitHub Packages Read - Merchbase' 'HugeIcons Pro - Merchbase'; do
+  grep -qF "if(\$GH_CI_OP_TOKEN, op(ci, \"op://CI/$credential/credential\")" "$root/.env.schema"
+done
 grep -qF 'timeout-minutes: 5' "$quality_workflow"
 if grep -qF '${{ github.token }}' "$quality_workflow"; then
   echo "Quality still installs private packages with the ambient github.token" >&2
