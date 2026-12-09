@@ -61,7 +61,10 @@ jobs:
   deploy:
     needs: resolve
     uses: merchbaseco/workflows/.github/workflows/deploy-service.yml@main
-    secrets: inherit
+    # Passed by name; GitHub resolves it from the `production` environment
+    # (main only), which the shared deploy job sets.
+    secrets:
+      GH_DEPLOY_AGENT_PRODUCTION_OP_TOKEN: ${{ secrets.GH_DEPLOY_AGENT_PRODUCTION_OP_TOKEN }}
     with:
       sha: ${{ needs.resolve.outputs.sha }}
       explicit_ref: ${{ needs.resolve.outputs.explicit_ref == 'true' }}

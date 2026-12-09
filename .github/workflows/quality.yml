@@ -19,13 +19,10 @@ jobs:
     name: Check
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    # GitHub Actions stores the 1Password token mapped into the CI slot
-    # (CI_OP_TOKEN). The dependency install resolves @internal install
-    # credentials through the schema, and the runner has no 1Password CLI, so
-    # that token is how it reads the vault. Everything else pins
-    # VARLOCK_ENV=test and touches no vault at all.
-    env:
-      CI_OP_TOKEN: ${{ secrets.GH_DEPLOY_AGENT_PRODUCTION_OP_TOKEN }}
+    # This job runs for pull requests, so it holds no 1Password token: the
+    # production token lives only in the `production` environment (SEC-51).
+    # The install step gets the two install keys as repository secrets.
+    # Everything else pins VARLOCK_ENV=test and touches no vault at all.
     steps:
       - uses: actions/checkout@v6
         with:
@@ -38,32 +35,18 @@ jobs:
       # The private @merchbaseco/* scope needs a real GitHub Packages read
       # token: Actions' own `github.token` cannot download another repository's
       # package unless that package grants this repository access, so it is not
-      # a substitute. Both install credentials are @internal schema items,
-      # resolved here from the Development vault through the deploy identity.
-      # The plugin version is pinned in .env.schema, so this works before
-      # node_modules exists. With a bad token `bun install` hangs rather than
-      # failing, hence the timeout.
+      # a substitute. Both install keys are plain repository secrets, scoped to
+      # this step. With a bad token `bun install` hangs rather than failing,
+      # hence the timeout.
       - name: Install frozen dependencies
         timeout-minutes: 5
+        env:
+          MERCHBASE_GITHUB_NPM_TOKEN: ${{ secrets.MERCHBASE_GITHUB_NPM_TOKEN }}
+          MERCHBASE_HUGEICONS_LICENSE_KEY: ${{ secrets.MERCHBASE_HUGEICONS_LICENSE_KEY }}
         run: |
           set -euo pipefail
-          MERCHBASE_GITHUB_NPM_TOKEN="$(
-            TMTERMINAL_RESOLVE_INSTALL_TOKENS=true \
-            bunx varlock@1.16.1 printenv MERCHBASE_GITHUB_NPM_TOKEN
-          )"
-          if [ -z "${MERCHBASE_GITHUB_NPM_TOKEN}" ]; then
-            echo "MERCHBASE_GITHUB_NPM_TOKEN did not resolve; the private @merchbaseco/* packages cannot be installed." >&2
-            exit 1
-          fi
-          MERCHBASE_HUGEICONS_LICENSE_KEY="$(
-            TMTERMINAL_RESOLVE_INSTALL_TOKENS=true \
-            bunx varlock@1.16.1 printenv MERCHBASE_HUGEICONS_LICENSE_KEY
-          )"
-          if [ -z "${MERCHBASE_HUGEICONS_LICENSE_KEY}" ]; then
-            echo "MERCHBASE_HUGEICONS_LICENSE_KEY did not resolve; the licensed @hugeicons-pro packages cannot be installed." >&2
-            exit 1
-          fi
-          export MERCHBASE_GITHUB_NPM_TOKEN MERCHBASE_HUGEICONS_LICENSE_KEY
+          : "${MERCHBASE_GITHUB_NPM_TOKEN:?the MERCHBASE_GITHUB_NPM_TOKEN repository secret is not set}"
+          : "${MERCHBASE_HUGEICONS_LICENSE_KEY:?the MERCHBASE_HUGEICONS_LICENSE_KEY repository secret is not set}"
           bun install --frozen-lockfile
 
       - name: Lint changed authored files
