@@ -19,13 +19,14 @@ jobs:
     name: Check
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    # GitHub Actions stores the 1Password token mapped into the CI slot
-    # (CI_OP_TOKEN). The dependency install resolves @internal install
-    # credentials through the schema, and the runner has no 1Password CLI, so
-    # that token is how it reads the vault. Everything else pins
+    # GH_CI_OP_TOKEN is the CI identity, which reads only the CI vault's copies
+    # of the install keys; the production token never reaches pull-request CI
+    # (SEC-51). The dependency install resolves @internal install credentials
+    # through the schema, and the runner has no 1Password CLI, so that token is
+    # how it reads the vault. Everything else pins
     # VARLOCK_ENV=test and touches no vault at all.
     env:
-      CI_OP_TOKEN: ${{ secrets.GH_DEPLOY_AGENT_PRODUCTION_OP_TOKEN }}
+      GH_CI_OP_TOKEN: ${{ secrets.GH_CI_OP_TOKEN }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -39,7 +40,7 @@ jobs:
       # token: Actions' own `github.token` cannot download another repository's
       # package unless that package grants this repository access, so it is not
       # a substitute. Both install credentials are @internal schema items,
-      # resolved here from the Development vault through the deploy identity.
+      # resolved here from the CI vault through the CI identity.
       # The plugin version is pinned in .env.schema, so this works before
       # node_modules exists. With a bad token `bun install` hangs rather than
       # failing, hence the timeout.

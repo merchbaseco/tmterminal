@@ -6,7 +6,8 @@ import { delimiter, join } from "node:path";
  * The production deploy runs under the deploy-agent role: every venue that
  * deploys supplies its own 1Password identity under
  * DEPLOY_AGENT_PRODUCTION_OP_TOKEN. The self-hosted GitHub Actions runner on
- * the Mac mini injects the GitHub deploy agent's token as a repository secret —
+ * the Mac mini injects the GitHub deploy agent's token from the `production`
+ * environment (main only) —
  * the preferred path. When no identity is present this is a supervised operator
  * run, so the script re-execs itself under `op run`, resolving the Mac Mini
  * identity through 1Password desktop authorization.

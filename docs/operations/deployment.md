@@ -62,7 +62,7 @@ That script:
 1. refuses to run if a `.env` exists in the checkout — Varlock loads it above
    the schema, so a leftover file silently overrides the contract;
 2. pins `VARLOCK_ENV=production`, and fills the deploy-agent role slot from the
-   repository secret (or, for an operator run, re-execs under `op run` with the
+   `production` environment secret (or, for an operator run, re-execs under `op run` with the
    Mac Mini identity);
 3. fetches `origin/main` and requires HEAD to be the synced commit and on
    `main`;
