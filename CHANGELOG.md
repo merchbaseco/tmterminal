@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- `tmterminal_screen` now returns `markDrawingCode` with each match so callers can distinguish design-only marks without a separate lookup.
+
 **Features**
 
 - Breaking: HTTP `marks.screen` is now text screening and takes `text` or named `texts`, like MCP `tmterminal_screen`. The old `marks.screen` (per-phrase counts) is `marks.bulkCheck`, and `marks.screenText` is gone. The HTTP client adds `trademarks.bulkCheck` and lets `trademarks.screen` take `texts`; the CLI adds `tt bulk-check` and repeatable `tt screen --text`.

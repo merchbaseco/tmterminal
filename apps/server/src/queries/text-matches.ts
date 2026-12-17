@@ -1,12 +1,12 @@
 import type postgres from "postgres";
 
-import type { MarkSummary, MatchTextsInput, MatchTextsResult } from "../api/contracts.ts";
+import type { MatchTextsInput, MatchTextsResult, ScreenedMark } from "../api/contracts.ts";
 import { foldedMatchKeySql, matchKeySql } from "../db/match-keys.ts";
 import { candidateTextTerms, findTextSpans } from "../search/text-matching.ts";
 import { readDataSnapshot } from "./data-snapshot.ts";
 import { markSummarySql, markTypeSql } from "./mark-page.ts";
 
-interface Candidate extends MarkSummary {
+interface Candidate extends ScreenedMark {
   normalizedTerm: string;
 }
 
@@ -76,7 +76,7 @@ function readCandidates(
       select distinct term, ${matchKeySql(foldedMatchKeySql("term"), singular)} as value
       from jsonb_array_elements_text($1::text::jsonb) source_terms(term)
     )
-    select ${markSummarySql}, terms.term as "normalizedTerm"
+    select ${markSummarySql}, m.mark_drawing_code as "markDrawingCode", terms.term as "normalizedTerm"
     from mark m join terms on terms.value = ${matchKeySql("m.word_mark_folded", singular)}
     where terms.value <> '' and m.search_status = 'live' ${typePredicate}
     order by terms.term, m.word_mark_normalized, m.serial_number`,

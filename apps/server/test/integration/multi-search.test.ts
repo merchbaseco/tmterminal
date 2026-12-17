@@ -660,6 +660,32 @@ test("bulk screening counts on the punctuation-folded key", async () => {
   ]);
 });
 
+test("screening carries drawing codes for each matching mark in one or several texts", async () => {
+  const text = "EMBLEMZETA TERMINAL";
+  const screen = (input: object) =>
+    server.inject({
+      headers: { "cf-access-jwt-assertion": "interactive-assertion" },
+      method: "GET",
+      url: `/api/trpc/marks.screen?input=${encodeURIComponent(JSON.stringify(input))}`,
+    });
+  const [single, batch] = await Promise.all([
+    screen({ text }),
+    screen({ texts: [{ id: "title", text }] }),
+  ]);
+  expect([single.statusCode, batch.statusCode]).toEqual([200, 200]);
+  for (const marks of [
+    single.json().result.data.trademarks,
+    batch.json().result.data.texts[0].trademarks,
+  ]) {
+    expect(marks).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ markDrawingCode: "2", serialNumber: "10000014" }),
+        expect.objectContaining({ markDrawingCode: "4", serialNumber: "10000004" }),
+      ])
+    );
+  }
+});
+
 test("text matching groups trademark records on the same occurrence", async () => {
   const response = await matchTexts({
     texts: [{ id: "title", text: "Naïve" }],

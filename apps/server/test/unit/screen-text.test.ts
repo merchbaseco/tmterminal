@@ -1,10 +1,14 @@
 import { expect, test } from "bun:test";
 
-import type { MarkSummary, MatchTextsInput, MatchTextsResult } from "../../src/api/contracts.ts";
+import type { MatchTextsInput, MatchTextsResult, ScreenedMark } from "../../src/api/contracts.ts";
 import { screenTexts } from "../../src/api/screen-text.ts";
 
-const first = { serialNumber: "70000001", wordMark: "TERMINAL CLUB" } as MarkSummary;
-const second = { serialNumber: "70000002", wordMark: "CLUB" } as MarkSummary;
+const first = {
+  markDrawingCode: "3",
+  serialNumber: "70000001",
+  wordMark: "TERMINAL CLUB",
+} as ScreenedMark;
+const second = { markDrawingCode: "2", serialNumber: "70000002", wordMark: "CLUB" } as ScreenedMark;
 
 function matcher(result: MatchTextsResult) {
   const inputs: MatchTextsInput[] = [];

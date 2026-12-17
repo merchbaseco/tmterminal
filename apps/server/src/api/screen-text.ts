@@ -1,8 +1,8 @@
 import type {
-  MarkSummary,
   MarksService,
   MatchTextsInput,
   MatchTextsResult,
+  ScreenedMark,
   ScreenTextInput,
   ScreenTextResult,
   ScreenTextsResult,
@@ -35,7 +35,7 @@ export async function screenTexts(
 }
 
 function uniqueTrademarks(matches: MatchTextsResult["texts"][number]["matches"]) {
-  const trademarks: MarkSummary[] = [];
+  const trademarks: ScreenedMark[] = [];
   const serialNumbers = new Set<string>();
 
   for (const match of matches) {

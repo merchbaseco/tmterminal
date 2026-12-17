@@ -91,6 +91,10 @@ export interface MatchTextsInput {
   type: "all" | "design" | "typeset" | "text" | "other";
 }
 
+export interface ScreenedMark extends MarkSummary {
+  markDrawingCode: string | null;
+}
+
 export interface MatchTextsResult {
   meta: MarkPage["meta"];
   texts: Array<{
@@ -98,7 +102,7 @@ export interface MatchTextsResult {
     matches: Array<{
       end: number;
       start: number;
-      trademarks: MarkSummary[];
+      trademarks: ScreenedMark[];
     }>;
     text: string;
   }>;
@@ -135,14 +139,14 @@ export type ScreenInput = ScreenTextInput | MatchTextsInput;
 
 export interface ScreenTextResult {
   meta: MarkPage["meta"];
-  trademarks: MarkSummary[];
+  trademarks: ScreenedMark[];
 }
 
 export interface ScreenTextsResult {
   meta: MarkPage["meta"];
   texts: Array<{
     id: string;
-    trademarks: MarkSummary[];
+    trademarks: ScreenedMark[];
   }>;
 }
 

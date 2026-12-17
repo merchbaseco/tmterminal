@@ -17,6 +17,7 @@ type TextCheckApi = import("../src/check-text-page.tsx").TextCheckApi;
 const trademark = {
   goodsServicesExcerpt: "shirts",
   internationalClasses: ["025"],
+  markDrawingCode: "4",
   owner: "TERMINAL GOODS LLC",
   registrationNumber: "7000001",
   serialNumber: "70000001",
