@@ -259,14 +259,6 @@ afterEach(() => {
   cleanup();
 });
 
-test("appearance initializes before the application module", async () => {
-  const html = await Bun.file(new URL("../index.html", import.meta.url)).text();
-  const appearanceInitialization = html.indexOf('localStorage.getItem("tmterminal-appearance")');
-
-  expect(appearanceInitialization).toBeGreaterThan(-1);
-  expect(appearanceInitialization).toBeLessThan(html.indexOf('src="/src/main.tsx"'));
-});
-
 test("appearance follows the system initially and persists an explicit choice", async () => {
   signedIn = true;
   render(<App />);

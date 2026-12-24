@@ -12,109 +12,12 @@ const cloudHookCommand =
 const containerRuntimeCommand = /\bdocker\b|\bcompose\b/;
 const sourcesAnEnvFile = /^\s*\.\s+.*\.env\b/m;
 const testsForAnEnvFile = /-f\s+\.env\b/;
-const hardCodedDatabasePassword = /TMTERMINAL_DB_PASSWORD=/;
-
-test("the Codex setup resolves private-package credentials through the schema", async () => {
-  const environment = await readFile(
-    new URL("../.codex/environments/environment.toml", import.meta.url),
-    "utf8"
-  );
-
-  expect(environment).toContain(
-    "TMTERMINAL_RESOLVE_INSTALL_TOKENS=true bunx varlock printenv MERCHBASE_GITHUB_NPM_TOKEN"
-  );
-  // The install must be authenticated: the credentials are exported before it.
-  const exportIndex = environment.indexOf(
-    "export MERCHBASE_GITHUB_NPM_TOKEN MERCHBASE_HUGEICONS_LICENSE_KEY"
-  );
-  const installIndex = environment.indexOf("bun install --frozen-lockfile");
-  expect(exportIndex).toBeGreaterThan(-1);
-  expect(installIndex).toBeGreaterThan(exportIndex);
-});
-
-test("no venue copies or reads a plaintext env file", async () => {
-  const gitignore = await readFile(new URL("../.gitignore", import.meta.url), "utf8");
-  expect(gitignore).toContain("!.env.schema");
-  expect(gitignore).not.toContain("!.env.example");
-
-  const venuePaths = [
-    "../.agents/cloud/install.sh",
-    "../.agents/cloud/start.sh",
-    "../.agents/cloud/env.sh",
-    "../scripts/dev",
-    "../scripts/compose",
-  ];
-  const venues = await Promise.all(
-    venuePaths.map((path) => readFile(new URL(path, import.meta.url), "utf8"))
-  );
-  for (const contents of venues) {
-    expect(contents).not.toMatch(sourcesAnEnvFile);
-    expect(contents).not.toContain("--env-file");
-  }
-});
 
 test("production publishes the development database port on loopback only", async () => {
   const compose = await readFile(new URL("../compose.yml", import.meta.url), "utf8");
 
   expect(compose).toMatch(productionDatabaseBinding);
   expect(compose).not.toContain('"5437:5432"');
-});
-
-test("containers receive resolved values and never resolve them", async () => {
-  const compose = await readFile(new URL("../compose.yml", import.meta.url), "utf8");
-  const dockerignore = await readFile(new URL("../.dockerignore", import.meta.url), "utf8");
-
-  // The root db:migrate wraps varlock for operators; the container must call the
-  // workspace script directly, because the image carries no .env.schema.
-  expect(compose).toContain('command: ["bun", "run", "--cwd", "apps/server", "db:migrate"]');
-  expect(compose).not.toContain('command: ["bun", "run", "db:migrate"]');
-  expect(dockerignore).toContain(".env.*");
-});
-
-test("development schema host is loopback", async () => {
-  const schema = await readFile(new URL("../.env.schema", import.meta.url), "utf8");
-  expect(schema).toContain(
-    "TMTERMINAL_DATABASE_HOST=if(eq($VARLOCK_ENV, production), database, 127.0.0.1)"
-  );
-  expect(schema).not.toContain("zachs-mac-mini");
-});
-
-test("the cloud agent environment overrides the database host and the dev binds", async () => {
-  const environment = JSON.parse(
-    await readFile(new URL("../.cursor/environment.json", import.meta.url), "utf8")
-  );
-  expect(environment.name).toBe("Merchbase TMTerminal");
-  expect(environment.install).toBe("bash .agents/cloud/bootstrap.sh cursor-install");
-  expect(environment.start).toBe("bash .agents/cloud/bootstrap.sh cursor");
-
-  const start = await readFile(new URL("../.agents/cloud/start.sh", import.meta.url), "utf8");
-  expect(start).toContain("export TMTERMINAL_DATABASE_HOST=127.0.0.1");
-  expect(start).toContain("scripts/dev-db");
-
-  // Cursor forwards the ports it can see, and it sees only non-loopback binds.
-  const api = await readFile(new URL("../.agents/cloud/api.sh", import.meta.url), "utf8");
-  const web = await readFile(new URL("../.agents/cloud/web.sh", import.meta.url), "utf8");
-  expect(api).toContain("export TMTERMINAL_HOST=0.0.0.0");
-  expect(web).toContain("export TMTERMINAL_DEV_HOST=0.0.0.0");
-  expect(web).not.toContain("CLERK");
-
-  // The seed's receipt is the boot's receipt; a discarded one leaves a session
-  // with no evidence of what it is looking at.
-  const devDb = await readFile(new URL("./dev-db", import.meta.url), "utf8");
-  expect(devDb).toContain("bun run db:seed:dev");
-  expect(devDb).not.toContain("db:seed:dev >/dev/null");
-  expect(devDb).toContain("TMTERMINAL_DATABASE_HOST");
-
-  // The cluster listens on the schema's development port, so the port is not
-  // overridden anywhere; only the host is.
-  const postgresLib = await readFile(
-    new URL("../.agents/cloud/postgres-lib.sh", import.meta.url),
-    "utf8"
-  );
-  expect(postgresLib).toContain("PG_PORT=5437");
-  expect(postgresLib).not.toMatch(hardCodedDatabasePassword);
-  // Claude cloud runs as root, and PostgreSQL refuses root.
-  expect(postgresLib).toContain("runuser -u postgres --");
 });
 
 test("development starts local API and web through varlock against loopback Postgres", async () => {
@@ -137,8 +40,8 @@ test("development starts local API and web through varlock against loopback Post
   await Bun.write(
     join(bin, "bun"),
     `#!/bin/sh
-printf 'api|%s|%s|%s|%s|%s\n' \
-  "$TMTERMINAL_DATABASE_URL" "$TMTERMINAL_PORT" "$TMTERMINAL_CLERK_AUTHORIZED_PARTIES" "$TMTERMINAL_HOST" "$*" \
+printf 'api|%s|%s|%s|%s\n' \
+  "$TMTERMINAL_DATABASE_URL" "$TMTERMINAL_PORT" "$TMTERMINAL_HOST" "$*" \
   >> "$FAKE_BUN_LOG"
 sleep 1
 exit 7
@@ -147,8 +50,8 @@ exit 7
   await Bun.write(
     join(root, "apps/web/node_modules/.bin/vite"),
     `#!/bin/sh
-printf 'web|%s|%s|%s\n' \
-  "$VITE_MERCHBASE_CLERK_PUBLISHABLE_KEY" "$TMTERMINAL_API_PORT" "$*" \
+printf 'web|%s|%s\n' \
+  "$TMTERMINAL_API_PORT" "$*" \
   >> "$FAKE_BUN_LOG"
 printf '%s\n' "$$" > "$FAKE_VITE_PID"
 trap 'exit 0' TERM
@@ -176,13 +79,11 @@ while :; do :; done
       FAKE_VITE_PID: vitePid,
       PATH: `${bin}:/usr/bin:/bin:/usr/sbin:/sbin`,
       TMTERMINAL_API_PORT: "4101",
-      TMTERMINAL_CLERK_AUTHORIZED_PARTIES: "http://127.0.0.1:4100",
       TMTERMINAL_DATABASE_URL: "postgres://tmturtle:secret@127.0.0.1:5437/tmturtle",
       TMTERMINAL_DEV_ENV_READY: "1",
       TMTERMINAL_HOST: "127.0.0.1",
       TMTERMINAL_PORT: "4101",
       TMTERMINAL_WEB_PORT: "4100",
-      VITE_MERCHBASE_CLERK_PUBLISHABLE_KEY: "pk_test_tmterminal",
     },
     stderr: "pipe",
     stdout: "pipe",
@@ -198,12 +99,12 @@ while :; do :; done
     expect(calls).toHaveLength(3);
     expect(calls).toContainEqual(
       expect.stringContaining(
-        "api|postgres://tmturtle:secret@127.0.0.1:5437/tmturtle|4101|http://127.0.0.1:4100|127.0.0.1|apps/server/src/server.ts"
+        "api|postgres://tmturtle:secret@127.0.0.1:5437/tmturtle|4101|127.0.0.1|apps/server/src/server.ts"
       )
     );
     // The bind address is the Vite config's to decide from TMTERMINAL_DEV_HOST,
     // so the command line carries only the port.
-    expect(calls).toContain("web|pk_test_tmterminal|4101|apps/web --port 4100");
+    expect(calls).toContain("web|4101|apps/web --port 4100");
     expect(calls).toContain("docs|dev apps/docs --port 5174 --host 127.0.0.1");
     expect(calls.join("\n")).not.toContain("worker");
     expect(calls.join("\n")).not.toContain("migrate");

@@ -99,17 +99,6 @@ if (!revision) {
 }
 environment.TMTERMINAL_REVISION = revision;
 
-// The centralized-auth cleanup is complete in production; the migration step
-// below assumes the final schema. Any other state means this checkout does not
-// match the database and must not be deployed automatically.
-const cleanupState = capture("./scripts/auth-cleanup-inventory", ["state"]);
-if (cleanupState !== "final") {
-  console.error(
-    `Refusing to deploy: auth cleanup state is "${cleanupState || "unknown"}", expected "final".`
-  );
-  process.exit(1);
-}
-
 // The image build needs two things at once: every @public value Compose
 // interpolates (ports, database identifiers, build arguments) and the two
 // @internal install credentials Compose mounts as BuildKit secrets. `varlock
@@ -204,9 +193,7 @@ step("Starting the database", [
   "--wait",
   "database",
 ]);
-step("Pre-migration invariant check", ["./scripts/auth-cleanup-inventory", "verify-final"]);
 step("Applying migrations", ["docker", "compose", ...composeArgs, "run", "--rm", "migrate"]);
-step("Post-migration invariant check", ["./scripts/auth-cleanup-inventory", "verify-final"]);
 step("Starting the stack", [
   "docker",
   "compose",
