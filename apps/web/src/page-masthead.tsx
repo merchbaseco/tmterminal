@@ -11,11 +11,11 @@ export function PageMasthead({
 }) {
   return (
     <header className="grid gap-[clamp(1rem,2vw,1.5rem)]">
-      <h1 className="display-masthead m-0 whitespace-nowrap text-[clamp(2.125rem,7.4vw,9rem)]">
+      <h1 className="display-masthead m-0 text-[clamp(2.125rem,7.4vw,9rem)] whitespace-nowrap">
         {title}
       </h1>
       <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-3">
-        <p className="m-0 max-w-[56ch] text-pretty text-base text-muted-foreground">
+        <p className="text-muted-foreground m-0 max-w-[56ch] text-base text-pretty">
           {description}
         </p>
         {accessory}

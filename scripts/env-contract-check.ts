@@ -315,14 +315,12 @@ for (const item of schemaItems) {
     continue;
   }
 
-  if (
-    !(
-      isMentionedAnywhere(item.name) ||
-      schemaReferencedNames.has(item.name) ||
-      composeEnvNames.has(item.name) ||
-      composeBuildArgNames.has(item.name)
-    )
-  ) {
+  if (!(
+    isMentionedAnywhere(item.name) ||
+    schemaReferencedNames.has(item.name) ||
+    composeEnvNames.has(item.name) ||
+    composeBuildArgNames.has(item.name)
+  )) {
     issues.push(`${item.name} is declared in .env.schema but nothing reads or delivers it.`);
   }
 }

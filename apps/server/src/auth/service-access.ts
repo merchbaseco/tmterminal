@@ -8,6 +8,7 @@ import {
 } from "@merchbaseco/access";
 import { createDevCloudflareAccess, DEV_ACCESS_AUTHORITY_ORIGIN } from "@merchbaseco/access/dev";
 import type postgres from "postgres";
+
 import { createAccessProjectionStore } from "../queries/access-projection-store.ts";
 import { resolveMerchbaseAccount } from "../queries/account-repository.ts";
 

@@ -7,6 +7,7 @@ COPY apps/web/package.json apps/web/package.json
 COPY apps/docs/package.json apps/docs/package.json
 COPY packages/http-client/package.json packages/http-client/package.json
 COPY packages/cli/package.json packages/cli/package.json
+COPY tooling tooling
 RUN --mount=type=secret,id=merchbase_hugeicons_license_key,required=true \
   --mount=type=secret,id=merchbase_github_npm_token,required=true \
   MERCHBASE_HUGEICONS_LICENSE_KEY="$(cat /run/secrets/merchbase_hugeicons_license_key)" \

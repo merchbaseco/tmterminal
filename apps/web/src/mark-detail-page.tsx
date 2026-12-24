@@ -1,7 +1,8 @@
-import { HugeiconsIcon } from "@hugeicons/react";
 import { ArrowUpRight01Icon, Copy01Icon, Tick01Icon } from "@hugeicons-pro/core-stroke-rounded";
+import { HugeiconsIcon } from "@hugeicons/react";
 import type { inferRouterOutputs } from "@trpc/server";
 import { type MouseEvent, useCallback, useEffect, useRef, useState } from "react";
+
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -182,18 +183,18 @@ export function MarkDetailPage({
         Back to results
       </BackLink>
 
-      <header className="mt-[clamp(1.25rem,2vw,1.75rem)] grid grid-cols-[minmax(0,1fr)_16.25rem] items-stretch border-border border-y max-[48rem]:grid-cols-1">
+      <header className="border-border mt-[clamp(1.25rem,2vw,1.75rem)] grid grid-cols-[minmax(0,1fr)_16.25rem] items-stretch border-y max-[48rem]:grid-cols-1">
         <div className="flex flex-col justify-between py-[clamp(2rem,4vw,3rem)] pr-[clamp(1.5rem,3vw,3rem)] max-[48rem]:pr-0">
           <p className="utility-label mb-[0.85rem]">United States trademark record</p>
-          <h1 className="display-masthead wrap-anywhere m-0 text-[clamp(3.25rem,7vw,6rem)]">
+          <h1 className="display-masthead m-0 text-[clamp(3.25rem,7vw,6rem)] wrap-anywhere">
             {mark.mark.wordMark ?? "Untitled mark"}
           </h1>
         </div>
-        <div className="flex min-w-64 flex-col gap-[0.4rem] border-border border-l py-[clamp(2rem,4vw,3rem)] pl-[clamp(1.5rem,3vw,3rem)] text-base max-[48rem]:min-w-0 max-[48rem]:border-t max-[48rem]:border-l-0 max-[48rem]:pl-0 [&>p:not(:first-child)]:text-muted-foreground">
+        <div className="border-border [&>p:not(:first-child)]:text-muted-foreground flex min-w-64 flex-col gap-[0.4rem] border-l py-[clamp(2rem,4vw,3rem)] pl-[clamp(1.5rem,3vw,3rem)] text-base max-[48rem]:min-w-0 max-[48rem]:border-t max-[48rem]:border-l-0 max-[48rem]:pl-0">
           <p className="flex items-center">
             <strong
               className={cn(
-                "inline-flex min-h-6 items-center rounded-[2px] border border-current px-[0.45rem] py-[0.15rem] font-bold text-[0.75rem] uppercase leading-none tracking-[0.1em]",
+                "inline-flex min-h-6 items-center rounded-[2px] border border-current px-[0.45rem] py-[0.15rem] text-[0.75rem] leading-none font-bold tracking-[0.1em] uppercase",
                 statusChipClasses[mark.mark.status]
               )}
               data-status={mark.mark.status}
@@ -229,10 +230,10 @@ export function MarkDetailPage({
 
       <section
         aria-labelledby="goods-heading"
-        className="grid grid-cols-[minmax(12rem,0.5fr)_minmax(0,2fr)] border-border border-b max-[48rem]:grid-cols-1"
+        className="border-border grid grid-cols-[minmax(12rem,0.5fr)_minmax(0,2fr)] border-b max-[48rem]:grid-cols-1"
       >
         <h2
-          className="utility-label m-0 border-border border-r py-[clamp(1.5rem,3vw,2.25rem)] pr-[clamp(1.5rem,3vw,3rem)] max-[48rem]:border-r-0 max-[48rem]:pb-0"
+          className="utility-label border-border m-0 border-r py-[clamp(1.5rem,3vw,2.25rem)] pr-[clamp(1.5rem,3vw,3rem)] max-[48rem]:border-r-0 max-[48rem]:pb-0"
           id="goods-heading"
         >
           Goods/services
@@ -248,10 +249,10 @@ export function MarkDetailPage({
             </colgroup>
             <thead>
               <tr>
-                <th className="whitespace-nowrap pb-2 text-left font-medium text-muted-foreground">
+                <th className="text-muted-foreground pb-2 text-left font-medium whitespace-nowrap">
                   Class
                 </th>
-                <th className="whitespace-nowrap pb-2 text-left font-medium text-muted-foreground">
+                <th className="text-muted-foreground pb-2 text-left font-medium whitespace-nowrap">
                   Description
                 </th>
               </tr>
@@ -264,7 +265,7 @@ export function MarkDetailPage({
                     key={`${goods.typeCode ?? "goods"}-${goods.text ?? "description-unavailable"}`}
                   >
                     <td className="py-3 pr-4 align-top">
-                      <div className="inline-flex min-h-6 min-w-12 items-center justify-center rounded-[2px] border border-border px-[0.45rem] py-[0.15rem] font-bold text-[0.75rem] tabular-nums leading-none tracking-[0.1em]">
+                      <div className="border-border inline-flex min-h-6 min-w-12 items-center justify-center rounded-[2px] border px-[0.45rem] py-[0.15rem] text-[0.75rem] leading-none font-bold tracking-[0.1em] tabular-nums">
                         {classCode ? (
                           <>
                             <span className="sr-only">International class </span>
@@ -278,7 +279,7 @@ export function MarkDetailPage({
                         )}
                       </div>
                     </td>
-                    <td className="wrap-anywhere py-3 align-top text-base">
+                    <td className="py-3 align-top text-base wrap-anywhere">
                       {goods.text ?? "Description unavailable"}
                     </td>
                   </tr>
@@ -288,13 +289,13 @@ export function MarkDetailPage({
           </table>
           {unpairedClassCodes.length > 0 ? (
             <div className="flex flex-wrap items-center gap-3 pt-1">
-              <p className="m-0 font-medium text-muted-foreground text-sm">
+              <p className="text-muted-foreground m-0 text-sm font-medium">
                 {pairedClassCodes.size > 0 ? "Other classes in record" : "International classes"}
               </p>
               <ul className="m-0 flex list-none flex-wrap gap-2 p-0">
                 {unpairedClassCodes.map((code) => (
                   <li
-                    className="inline-flex min-h-6 min-w-12 items-center justify-center rounded-[2px] border border-border px-[0.45rem] py-[0.15rem] font-bold text-[0.75rem] tabular-nums leading-none tracking-[0.1em]"
+                    className="border-border inline-flex min-h-6 min-w-12 items-center justify-center rounded-[2px] border px-[0.45rem] py-[0.15rem] text-[0.75rem] leading-none font-bold tracking-[0.1em] tabular-nums"
                     key={code}
                   >
                     <span className="sr-only">International class </span>
@@ -309,19 +310,19 @@ export function MarkDetailPage({
 
       <section
         aria-labelledby="record-heading"
-        className="grid grid-cols-[minmax(12rem,0.5fr)_minmax(0,2fr)] border-border border-b max-[48rem]:grid-cols-1"
+        className="border-border grid grid-cols-[minmax(12rem,0.5fr)_minmax(0,2fr)] border-b max-[48rem]:grid-cols-1"
       >
         <h2
-          className="utility-label m-0 border-border border-r py-[clamp(1.5rem,3vw,2.25rem)] pr-[clamp(1.5rem,3vw,3rem)] max-[48rem]:border-r-0 max-[48rem]:pb-0"
+          className="utility-label border-border m-0 border-r py-[clamp(1.5rem,3vw,2.25rem)] pr-[clamp(1.5rem,3vw,3rem)] max-[48rem]:border-r-0 max-[48rem]:pb-0"
           id="record-heading"
         >
           Record
         </h2>
-        <dl className="[&_dd]:wrap-anywhere [&_dt]:utility-label m-0 grid grid-cols-[5fr_3fr_3fr_3fr_3fr] gap-x-6 gap-y-5 py-[clamp(1.5rem,3vw,2.25rem)] pl-[clamp(1.5rem,3vw,3rem)] tabular-nums max-[64rem]:grid-cols-2 max-[48rem]:pl-0 [&>div]:grid [&>div]:content-start [&>div]:gap-[0.4rem] [&_dd:not(.record-owner)]:whitespace-nowrap [&_dd]:m-0 [&_dd]:text-base [&_dd]:text-muted-foreground [&_dt]:text-muted-foreground">
+        <dl className="[&_dt]:utility-label [&_dd]:text-muted-foreground [&_dt]:text-muted-foreground m-0 grid grid-cols-[5fr_3fr_3fr_3fr_3fr] gap-x-6 gap-y-5 py-[clamp(1.5rem,3vw,2.25rem)] pl-[clamp(1.5rem,3vw,3rem)] tabular-nums max-[64rem]:grid-cols-2 max-[48rem]:pl-0 [&_dd]:m-0 [&_dd]:text-base [&_dd]:wrap-anywhere [&_dd:not(.record-owner)]:whitespace-nowrap [&>div]:grid [&>div]:content-start [&>div]:gap-[0.4rem]">
           <div className="max-[64rem]:col-span-2">
             <dt>Owner</dt>
             <dd className="record-owner grid gap-1">
-              <strong className="text-base text-foreground">
+              <strong className="text-foreground text-base">
                 {ownerNames[0] ?? "Unknown owner"}
               </strong>
               {ownerNames.length > 1 ? (
@@ -341,7 +342,7 @@ export function MarkDetailPage({
               {mark.mark.serialNumber}
               <button
                 aria-label="Copy serial number"
-                className="inline-flex size-6 cursor-pointer items-center justify-center rounded-full text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:outline-2 focus-visible:outline-primary"
+                className="text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:outline-primary inline-flex size-6 cursor-pointer items-center justify-center rounded-full focus-visible:outline-2"
                 onClick={copySerialNumber}
                 type="button"
               >
@@ -389,13 +390,13 @@ function StatusHistorySection({ statusEvents }: { statusEvents: MarkDetail["stat
   return (
     <section
       aria-labelledby="history-heading"
-      className="grid grid-cols-[minmax(12rem,0.5fr)_minmax(0,2fr)] border-border border-b max-[48rem]:grid-cols-1"
+      className="border-border grid grid-cols-[minmax(12rem,0.5fr)_minmax(0,2fr)] border-b max-[48rem]:grid-cols-1"
     >
-      <div className="grid content-start gap-[0.65rem] border-border border-r py-[clamp(1.5rem,3vw,2.25rem)] pr-[clamp(1.5rem,3vw,3rem)] max-[48rem]:border-r-0 max-[48rem]:pb-0">
+      <div className="border-border grid content-start gap-[0.65rem] border-r py-[clamp(1.5rem,3vw,2.25rem)] pr-[clamp(1.5rem,3vw,3rem)] max-[48rem]:border-r-0 max-[48rem]:pb-0">
         <h2 className="utility-label m-0" id="history-heading">
           Status history
         </h2>
-        <p className="m-0 text-muted-foreground text-sm">Reported by the USPTO.</p>
+        <p className="text-muted-foreground m-0 text-sm">Reported by the USPTO.</p>
       </div>
       {sortedEvents.length === 0 ? (
         <p className="col-start-2 m-0 py-[clamp(1.5rem,3vw,2.25rem)] pl-[clamp(1.5rem,3vw,3rem)] max-[48rem]:col-start-1 max-[48rem]:pl-0">
@@ -405,7 +406,7 @@ function StatusHistorySection({ statusEvents }: { statusEvents: MarkDetail["stat
         <div className="col-start-2 py-[clamp(1.5rem,3vw,2.25rem)] pl-[clamp(1.5rem,3vw,3rem)] max-[48rem]:col-start-1 max-[48rem]:pl-0">
           <ol
             aria-label="Status history"
-            className="m-0 grid list-none gap-3 p-0 [&_li]:flex [&_li]:justify-between [&_li]:gap-4 [&_p]:m-0 [&_p]:font-medium [&_time]:shrink-0 [&_time]:text-muted-foreground [&_time]:tabular-nums"
+            className="[&_time]:text-muted-foreground m-0 grid list-none gap-3 p-0 [&_li]:flex [&_li]:justify-between [&_li]:gap-4 [&_p]:m-0 [&_p]:font-medium [&_time]:shrink-0 [&_time]:tabular-nums"
             id="status-history-list"
           >
             {visibleEvents.map((event) => (

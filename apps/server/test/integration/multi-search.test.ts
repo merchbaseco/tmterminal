@@ -1,6 +1,8 @@
 import { afterAll, beforeAll, expect, test } from "bun:test";
+
 import { ServiceAccessError } from "@merchbaseco/access";
 import postgres from "postgres";
+
 import { searchInputSchema } from "../../src/api/search-input.ts";
 import { buildServer } from "../../src/api/server.ts";
 import { migrateDatabase } from "../../src/db/migrate.ts";

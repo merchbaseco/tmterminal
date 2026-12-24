@@ -1,5 +1,6 @@
 import { createTRPCClient, httpLink, TRPCClientError } from "@trpc/client";
 import type { inferRouterInputs, inferRouterOutputs } from "@trpc/server";
+
 import type { AuthenticatedClientRouter } from "../../../apps/server/src/api/router.ts";
 import { machineCredentialHeaders } from "./machine-credential.js";
 

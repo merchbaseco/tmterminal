@@ -1,7 +1,6 @@
 {
   "name": "tmterminal",
   "private": true,
-  "packageManager": "bun@1.4.4",
   "workspaces": [
     "apps/*",
     "packages/*"
@@ -23,9 +22,8 @@
     "env:check": "VARLOCK_ENV=test bunx varlock load --agent --skip-cache -p .env.schema",
     "env:contract": "bun run scripts/env-contract-check.ts",
     "env:load": "bunx varlock load --agent",
-    "lint": "ultracite check",
-    "lint:changed": "ultracite check --changed --since=${LINT_BASE:-origin/main}",
-    "lint:fix": "ultracite fix",
+    "lint": "oxfmt --check .",
+    "lint:fix": "oxfmt .",
     "release:check": "bun run release:version-check && bun run --cwd packages/http-client build && bun run --cwd packages/cli build && bun test packages/http-client/test && bun test packages/cli/test",
     "release:version-check": "bun run scripts/check-release-versions.ts",
     "source:import": "./scripts/source-import",
@@ -35,11 +33,15 @@
     "typecheck": "bun run --cwd packages/http-client build && tsc --noEmit"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.5.4",
+    "@oxlint/plugins": "1.97.0",
     "@types/bun": "1.3.14",
     "@varlock/1password-plugin": "2.0.3",
+    "@zknicker/lint": "file:./tooling/zknicker-lint",
+    "oxfmt": "0.82.0",
+    "oxlint": "1.97.0",
     "typescript": "7.0.2",
-    "ultracite": "7.9.4",
+    "ultracite": "8.3.2",
     "varlock": "1.16.1"
-  }
+  },
+  "packageManager": "bun@1.4.4"
 }

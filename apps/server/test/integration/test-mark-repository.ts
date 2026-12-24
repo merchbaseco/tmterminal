@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+
 import type postgres from "postgres";
 
 import type { ProjectedMark } from "../../src/ingestion/mark-types.ts";

@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
+
 import { Button } from "@/components/ui/button";
+
 import { AccountPreferenceSaveStatus } from "./account-preference-save-status.tsx";
 import { AccountPreferenceSelect } from "./account-preference-select.tsx";
 import { LegalFooter } from "./legal-footer.tsx";
@@ -150,15 +152,15 @@ export function AccountPage({
 
       <section
         aria-label="Account access"
-        className="mt-[clamp(2.5rem,5vw,4.5rem)] border border-border"
+        className="border-border mt-[clamp(2.5rem,5vw,4.5rem)] border"
       >
-        <div className="flex min-h-11 items-center border-border border-b bg-muted/40 px-4 py-1.5">
-          <h2 className="utility-label m-0 text-muted-foreground">Merchbase API keys</h2>
+        <div className="border-border bg-muted/40 flex min-h-11 items-center border-b px-4 py-1.5">
+          <h2 className="utility-label text-muted-foreground m-0">Merchbase API keys</h2>
         </div>
         <div className="grid items-center gap-5 p-4 min-[48rem]:grid-cols-[minmax(0,1fr)_auto]">
           <div className="grid gap-1">
-            <p className="m-0 font-semibold text-base">One key for every Merchbase service</p>
-            <p className="m-0 max-w-[62ch] text-pretty text-base text-muted-foreground">
+            <p className="m-0 text-base font-semibold">One key for every Merchbase service</p>
+            <p className="text-muted-foreground m-0 max-w-[62ch] text-base text-pretty">
               Create, inspect, and retire suite-wide API keys in your Merchbase Account Center.
             </p>
           </div>
@@ -180,7 +182,7 @@ export function AccountPage({
             <h2 className="section-title m-0 text-balance" id="search-preferences-title">
               Search preferences
             </h2>
-            <p className="m-0 max-w-[64ch] text-pretty text-base text-muted-foreground">
+            <p className="text-muted-foreground m-0 max-w-[64ch] text-base text-pretty">
               Choose how a new search starts. Shared search links keep their own options.
             </p>
           </div>
@@ -192,21 +194,21 @@ export function AccountPage({
         </div>
         <fieldset
           aria-busy={preferencesLoading || preferencesSaving}
-          className="m-0 grid min-w-0 border border-border border-b-0 p-0 [--settings-control-column:clamp(11rem,22vw,18rem)] [&>div]:border-border [&>div]:border-b"
+          className="border-border [&>div]:border-border m-0 grid min-w-0 border border-b-0 p-0 [--settings-control-column:clamp(11rem,22vw,18rem)] [&>div]:border-b"
           disabled={preferenceControlsDisabled}
         >
           <legend className="sr-only">Search defaults</legend>
-          <div className="flex min-h-11 items-center bg-muted/40 px-4">
-            <h3 className="utility-label m-0 text-muted-foreground">Matching</h3>
+          <div className="bg-muted/40 flex min-h-11 items-center px-4">
+            <h3 className="utility-label text-muted-foreground m-0">Matching</h3>
           </div>
           <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_var(--settings-control-column)] items-stretch max-[40rem]:grid-cols-1">
             <div className="grid min-w-0 content-center gap-1 px-4 py-4">
-              <h4 className="m-0 font-medium text-base text-foreground">Default match</h4>
-              <p className="m-0 max-w-[58ch] text-pretty text-base text-muted-foreground">
+              <h4 className="text-foreground m-0 text-base font-medium">Default match</h4>
+              <p className="text-muted-foreground m-0 max-w-[58ch] text-base text-pretty">
                 Exact, partial, or both.
               </p>
             </div>
-            <div className="min-w-0 border-border border-l max-[40rem]:border-t max-[40rem]:border-l-0">
+            <div className="border-border min-w-0 border-l max-[40rem]:border-t max-[40rem]:border-l-0">
               <AccountPreferenceSelect
                 disabled={preferenceControlsDisabled}
                 label="Default match"
@@ -219,12 +221,12 @@ export function AccountPage({
           </div>
           <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_var(--settings-control-column)] items-stretch max-[40rem]:grid-cols-1">
             <div className="grid min-w-0 content-center gap-1 px-4 py-4">
-              <h4 className="m-0 font-medium text-base text-foreground">Default status</h4>
-              <p className="m-0 max-w-[58ch] text-pretty text-base text-muted-foreground">
+              <h4 className="text-foreground m-0 text-base font-medium">Default status</h4>
+              <p className="text-muted-foreground m-0 max-w-[58ch] text-base text-pretty">
                 All, live, or dead marks.
               </p>
             </div>
-            <div className="min-w-0 border-border border-l max-[40rem]:border-t max-[40rem]:border-l-0">
+            <div className="border-border min-w-0 border-l max-[40rem]:border-t max-[40rem]:border-l-0">
               <AccountPreferenceSelect
                 disabled={preferenceControlsDisabled}
                 label="Default status"
@@ -237,12 +239,12 @@ export function AccountPage({
           </div>
           <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_var(--settings-control-column)] items-stretch max-[40rem]:grid-cols-1">
             <div className="grid min-w-0 content-center gap-1 px-4 py-4">
-              <h4 className="m-0 font-medium text-base text-foreground">Default type</h4>
-              <p className="m-0 max-w-[58ch] text-pretty text-base text-muted-foreground">
+              <h4 className="text-foreground m-0 text-base font-medium">Default type</h4>
+              <p className="text-muted-foreground m-0 max-w-[58ch] text-base text-pretty">
                 Design, typeset, or text marks.
               </p>
             </div>
-            <div className="min-w-0 border-border border-l max-[40rem]:border-t max-[40rem]:border-l-0">
+            <div className="border-border min-w-0 border-l max-[40rem]:border-t max-[40rem]:border-l-0">
               <AccountPreferenceSelect
                 disabled={preferenceControlsDisabled}
                 label="Default type"
@@ -255,12 +257,12 @@ export function AccountPage({
           </div>
           <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_var(--settings-control-column)] items-stretch max-[40rem]:grid-cols-1">
             <div className="grid min-w-0 content-center gap-1 px-4 py-4">
-              <h4 className="m-0 font-medium text-base text-foreground">Default registration</h4>
-              <p className="m-0 max-w-[58ch] text-pretty text-base text-muted-foreground">
+              <h4 className="text-foreground m-0 text-base font-medium">Default registration</h4>
+              <p className="text-muted-foreground m-0 max-w-[58ch] text-base text-pretty">
                 All, registered, or unregistered marks.
               </p>
             </div>
-            <div className="min-w-0 border-border border-l max-[40rem]:border-t max-[40rem]:border-l-0">
+            <div className="border-border min-w-0 border-l max-[40rem]:border-t max-[40rem]:border-l-0">
               <AccountPreferenceSelect
                 disabled={preferenceControlsDisabled}
                 label="Default registration"
@@ -271,17 +273,17 @@ export function AccountPage({
               />
             </div>
           </div>
-          <div className="flex min-h-11 items-center bg-muted/40 px-4">
-            <h3 className="utility-label m-0 text-muted-foreground">Results</h3>
+          <div className="bg-muted/40 flex min-h-11 items-center px-4">
+            <h3 className="utility-label text-muted-foreground m-0">Results</h3>
           </div>
           <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_var(--settings-control-column)] items-stretch max-[40rem]:grid-cols-1">
             <div className="grid min-w-0 content-center gap-1 px-4 py-4">
-              <h4 className="m-0 font-medium text-base text-foreground">Default sort</h4>
-              <p className="m-0 max-w-[58ch] text-pretty text-base text-muted-foreground">
+              <h4 className="text-foreground m-0 text-base font-medium">Default sort</h4>
+              <p className="text-muted-foreground m-0 max-w-[58ch] text-base text-pretty">
                 Initial order of new result lists.
               </p>
             </div>
-            <div className="min-w-0 border-border border-l max-[40rem]:border-t max-[40rem]:border-l-0">
+            <div className="border-border min-w-0 border-l max-[40rem]:border-t max-[40rem]:border-l-0">
               <AccountPreferenceSelect
                 disabled={preferenceControlsDisabled}
                 label="Default sort"
@@ -294,12 +296,12 @@ export function AccountPage({
           </div>
           <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_var(--settings-control-column)] items-stretch max-[40rem]:grid-cols-1">
             <div className="grid min-w-0 content-center gap-1 px-4 py-4">
-              <h4 className="m-0 font-medium text-base text-foreground">Results per load</h4>
-              <p className="m-0 max-w-[58ch] text-pretty text-base text-muted-foreground">
+              <h4 className="text-foreground m-0 text-base font-medium">Results per load</h4>
+              <p className="text-muted-foreground m-0 max-w-[58ch] text-base text-pretty">
                 How many marks load at a time.
               </p>
             </div>
-            <div className="min-w-0 border-border border-l max-[40rem]:border-t max-[40rem]:border-l-0">
+            <div className="border-border min-w-0 border-l max-[40rem]:border-t max-[40rem]:border-l-0">
               <AccountPreferenceSelect
                 disabled={preferenceControlsDisabled}
                 label="Results per load"
@@ -312,12 +314,12 @@ export function AccountPage({
           </div>
           <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_var(--settings-control-column)] items-stretch max-[40rem]:grid-cols-1">
             <div className="grid min-w-0 content-center gap-1 px-4 py-4">
-              <h4 className="m-0 font-medium text-base text-foreground">Result density</h4>
-              <p className="m-0 max-w-[58ch] text-pretty text-base text-muted-foreground">
+              <h4 className="text-foreground m-0 text-base font-medium">Result density</h4>
+              <p className="text-muted-foreground m-0 max-w-[58ch] text-base text-pretty">
                 Tighter rows or more breathing room.
               </p>
             </div>
-            <div className="min-w-0 border-border border-l max-[40rem]:border-t max-[40rem]:border-l-0">
+            <div className="border-border min-w-0 border-l max-[40rem]:border-t max-[40rem]:border-l-0">
               <AccountPreferenceSelect
                 disabled={preferenceControlsDisabled}
                 label="Result density"

@@ -6,8 +6,8 @@ export const legalDisclaimer =
 export function LegalFooter({ text = legalDisclaimer }: { text?: string }) {
   return (
     <footer className="mt-auto py-5">
-      <p className="my-0 text-[0.75rem] text-muted-foreground leading-5">{text}</p>
-      <p className="my-0 mt-1 text-[0.75rem] text-muted-foreground leading-5">v{productVersion}</p>
+      <p className="text-muted-foreground my-0 text-[0.75rem] leading-5">{text}</p>
+      <p className="text-muted-foreground my-0 mt-1 text-[0.75rem] leading-5">v{productVersion}</p>
     </footer>
   );
 }

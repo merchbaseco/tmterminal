@@ -1,4 +1,5 @@
 import { describe, expect, it, mock } from "bun:test";
+
 import { ServiceAccessError } from "@merchbaseco/access";
 
 import { authenticateMcpRequest } from "../../src/mcp/auth.ts";

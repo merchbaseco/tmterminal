@@ -2,12 +2,10 @@
 
 import { motion, useReducedMotion, type Variants } from "motion/react";
 import { type ComponentProps, useCallback } from "react";
+
 import { cn } from "@/lib/utils";
 
-export type ShimmeringTextProps = Omit<
-  ComponentProps<typeof motion.span>,
-  "children"
-> & {
+export type ShimmeringTextProps = Omit<ComponentProps<typeof motion.span>, "children"> & {
   /** The text to render with the shimmering effect. */
   text: string;
   /**
@@ -65,7 +63,7 @@ export function ShimmeringText({
   return (
     <motion.span
       className={cn(
-        "inline-flex select-none items-center leading-none",
+        "inline-flex items-center leading-none select-none",
         "[--color:var(--muted-foreground)] [--shimmering-color:var(--foreground)]",
         className
       )}
@@ -75,7 +73,7 @@ export function ShimmeringText({
         <motion.span
           animate={stopped ? "stopped" : "running"}
           aria-hidden
-          className="inline-block whitespace-pre leading-none"
+          className="inline-block leading-none whitespace-pre"
           initial="stopped"
           // biome-ignore lint/suspicious/noArrayIndexKey: static label text, order never changes
           key={index}

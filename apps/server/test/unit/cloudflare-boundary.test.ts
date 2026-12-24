@@ -1,5 +1,7 @@
 import { afterEach, expect, test } from "bun:test";
+
 import { ServiceAccessError } from "@merchbaseco/access";
+
 import { buildServer } from "../../src/api/server.ts";
 import { authorizedAccess, fakeTmterminalAccess } from "../fake-access.ts";
 

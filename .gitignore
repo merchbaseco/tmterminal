@@ -4,6 +4,7 @@
 !.env.schema
 node_modules/
 dist/
+!tooling/zknicker-lint/dist/
 apps/docs/.vitepress/cache/
 apps/docs/.vitepress/dist/
 coverage/

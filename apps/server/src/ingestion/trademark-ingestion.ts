@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+
 import type postgres from "postgres";
 
 import { lockIngestion } from "../queries/ingestion-lock.ts";

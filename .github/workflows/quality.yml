@@ -29,8 +29,6 @@ jobs:
       GH_CI_OP_TOKEN: ${{ secrets.GH_CI_OP_TOKEN }}
     steps:
       - uses: actions/checkout@v6
-        with:
-          fetch-depth: 0
 
       - uses: oven-sh/setup-bun@v2
         with:
@@ -67,10 +65,8 @@ jobs:
           export MERCHBASE_GITHUB_NPM_TOKEN MERCHBASE_HUGEICONS_LICENSE_KEY
           bun install --frozen-lockfile
 
-      - name: Lint changed authored files
-        env:
-          LINT_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
-        run: bun run lint:changed
+      - name: Lint
+        run: bun run lint
 
       - name: Environment contract, typecheck, and unit tests
         run: bun run check:fast

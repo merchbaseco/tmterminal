@@ -214,12 +214,7 @@
   & > div:nth-child(2) {
     -webkit-backdrop-filter: blur(20px);
     backdrop-filter: blur(20px);
-    -webkit-mask-image: linear-gradient(
-      to bottom,
-      #000 0%,
-      #000 40%,
-      transparent 78%
-    );
+    -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 40%, transparent 78%);
     mask-image: linear-gradient(to bottom, #000 0%, #000 40%, transparent 78%);
   }
 
@@ -285,8 +280,8 @@
 }
 
 [data-slot="input-control"]:has([data-slot="input"]:focus-visible):not(
-  :has([aria-invalid="true"])
-) {
+    :has([aria-invalid="true"])
+  ) {
   border-color: var(--ring);
 }
 
@@ -302,10 +297,7 @@
        macOS trackpad back/forward swipe keeps working. */
     overscroll-behavior-y: none;
     color: var(--foreground);
-    scroll-padding-top: var(
-      --page-scroll-padding,
-      var(--topbar-height, 4.5rem)
-    );
+    scroll-padding-top: var(--page-scroll-padding, var(--topbar-height, 4.5rem));
     background: var(--background);
   }
 

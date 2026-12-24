@@ -10,6 +10,7 @@ import {
   useRef,
   useState,
 } from "react";
+
 import type { AppRouter } from "../../server/src/api/router.ts";
 import {
   CheckOptions,
@@ -178,7 +179,7 @@ export function CheckTextPage({
 
       {mutation.error ? (
         <p
-          className="m-0 border-border border-x border-b px-4 py-6 text-destructive-foreground"
+          className="border-border text-destructive-foreground m-0 border-x border-b px-4 py-6"
           role="alert"
         >
           Text could not be checked. Try again.
@@ -271,7 +272,7 @@ function CheckedText({
       aria-label="Checked text with trademark matches"
       className="border-border border-x border-b"
     >
-      <p className="m-0 whitespace-pre-wrap text-pretty px-4 py-5 text-xl">{content}</p>
+      <p className="m-0 px-4 py-5 text-xl text-pretty whitespace-pre-wrap">{content}</p>
     </section>
   );
 }

@@ -16,9 +16,8 @@ HTMLElement.prototype.getBoundingClientRect = function () {
 };
 
 const { QueryClient, QueryClientProvider } = await import("@tanstack/react-query");
-const { act, cleanup, fireEvent, render, screen, waitFor, within } = await import(
-  "@testing-library/react"
-);
+const { act, cleanup, fireEvent, render, screen, waitFor, within } =
+  await import("@testing-library/react");
 const { afterEach, beforeEach, expect, test, vi } = await import("bun:test");
 const { useCallback, useState } = await import("react");
 const { SearchPage } = await import("../src/search-page.tsx");

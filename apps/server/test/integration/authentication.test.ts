@@ -1,6 +1,8 @@
 import { afterAll, beforeEach, expect, test } from "bun:test";
+
 import { applyAccessSnapshot, createCloudflareServiceAccess } from "@merchbaseco/access";
 import postgres from "postgres";
+
 import { migrateDatabase } from "../../src/db/migrate.ts";
 import { createAccessProjectionStore } from "../../src/queries/access-projection-store.ts";
 import { resolveMerchbaseAccount } from "../../src/queries/account-repository.ts";

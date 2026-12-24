@@ -3,7 +3,7 @@ const axisDots = Array.from({ length: 25 }, (_, index) => `axis-dot-${index + 1}
 function SkeletonBlock({ className }: { className: string }) {
   return (
     <span
-      className={`block animate-pulse rounded-[2px] bg-muted motion-reduce:animate-none ${className}`}
+      className={`bg-muted block animate-pulse rounded-[2px] motion-reduce:animate-none ${className}`}
     />
   );
 }
@@ -35,8 +35,8 @@ export function StatusPageSkeleton() {
       <div aria-hidden="true" data-testid="status-page-skeleton">
         <section className="relative left-1/2 w-dvw -translate-x-1/2">
           <div className="page-shell @container pb-2 sm:pb-4">
-            <div className="grid @min-[48rem]:grid-cols-[minmax(0,1fr)_auto] items-start gap-4">
-              <div className="grid @min-[36rem]:grid-cols-3 grid-cols-1 gap-x-[clamp(1rem,3vw,3rem)] gap-y-4">
+            <div className="grid items-start gap-4 @min-[48rem]:grid-cols-[minmax(0,1fr)_auto]">
+              <div className="grid grid-cols-1 gap-x-[clamp(1rem,3vw,3rem)] gap-y-4 @min-[36rem]:grid-cols-3">
                 <MetricSkeleton captionWidth="w-20" labelWidth="w-32" valueWidth="w-44" />
                 <MetricSkeleton captionWidth="w-24" labelWidth="w-36" valueWidth="w-28" />
                 <MetricSkeleton captionWidth="w-24" labelWidth="w-40" valueWidth="w-32" />
@@ -72,12 +72,12 @@ export function StatusPageSkeleton() {
             </svg>
             <div className="absolute inset-x-6 bottom-[18px] flex justify-between">
               {axisDots.map((dot) => (
-                <span className="size-1 rounded-full bg-muted" key={dot} />
+                <span className="bg-muted size-1 rounded-full" key={dot} />
               ))}
             </div>
           </div>
         </section>
-        <section className="mt-[clamp(2.5rem,5vw,4.5rem)] grid grid-cols-[minmax(12rem,0.45fr)_minmax(0,1fr)] border border-border max-[48rem]:grid-cols-1">
+        <section className="border-border mt-[clamp(2.5rem,5vw,4.5rem)] grid grid-cols-[minmax(12rem,0.45fr)_minmax(0,1fr)] border max-[48rem]:grid-cols-1">
           <div className="border-border border-r py-5 pr-[clamp(1.5rem,3vw,3rem)] pl-4 max-[48rem]:border-r-0 max-[48rem]:pr-4 max-[48rem]:pb-0">
             <SkeletonBlock className="h-5 w-28" />
           </div>

@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+
 import type postgres from "postgres";
 
 export function resolveMerchbaseAccount(database: postgres.Sql, merchbaseUserId: string) {

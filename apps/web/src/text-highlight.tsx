@@ -1,6 +1,8 @@
 import type { ReactNode } from "react";
+
 import { Tooltip, TooltipPopup, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
+
 import { type HighlightTone, highlightToneStyles } from "./highlight-tones.ts";
 
 export function TextHighlight({
@@ -24,7 +26,7 @@ export function TextHighlight({
       <TooltipTrigger
         aria-label={label}
         aria-pressed={active}
-        className="group relative isolate inline-flex cursor-pointer items-baseline whitespace-nowrap border-0 bg-transparent p-0 font-[650] text-primary-foreground focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2"
+        className="group text-primary-foreground focus-visible:outline-ring relative isolate inline-flex cursor-pointer items-baseline border-0 bg-transparent p-0 font-[650] whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2"
         data-tone={tone}
         delay={0}
         onClick={onClick}

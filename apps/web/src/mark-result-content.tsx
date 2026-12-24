@@ -1,6 +1,8 @@
 import type { MouseEvent as ReactMouseEvent } from "react";
 import { useCallback } from "react";
+
 import { cn } from "@/lib/utils";
+
 import { type HighlightTone, highlightToneStyles } from "./highlight-tones.ts";
 
 interface MarkResult {
@@ -62,7 +64,7 @@ export function MarkResultContent({
         <div className="flex min-w-0 items-baseline gap-3">
           <a
             aria-label={`${item.wordMark}, ${statusLabels[item.status]}, serial number ${item.serialNumber}`}
-            className="min-w-0 overflow-hidden text-ellipsis whitespace-nowrap font-semibold text-2xl text-inherit tracking-[-0.025em] no-underline after:absolute after:inset-0 after:content-[''] focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-primary focus-visible:after:-outline-offset-2"
+            className="focus-visible:after:outline-primary min-w-0 overflow-hidden text-2xl font-semibold tracking-[-0.025em] text-ellipsis whitespace-nowrap text-inherit no-underline after:absolute after:inset-0 after:content-[''] focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-2"
             href={`/marks/${item.serialNumber}`}
             onClick={open}
           >
@@ -83,22 +85,22 @@ export function MarkResultContent({
             </span>
           ) : null}
           {contextLabel ? (
-            <p className="m-0 shrink-0 font-medium text-muted-foreground text-sm">{contextLabel}</p>
+            <p className="text-muted-foreground m-0 shrink-0 text-sm font-medium">{contextLabel}</p>
           ) : null}
         </div>
-        <p className="m-0 flex min-w-0 flex-wrap gap-x-[0.55rem] text-base text-muted-foreground min-[48rem]:flex-nowrap min-[48rem]:overflow-hidden min-[48rem]:whitespace-nowrap [&>span:first-child]:min-w-0 min-[48rem]:[&>span:first-child]:overflow-hidden min-[48rem]:[&>span:first-child]:text-ellipsis min-[48rem]:[&>span:last-child]:min-w-0 min-[48rem]:[&>span:last-child]:overflow-hidden min-[48rem]:[&>span:last-child]:text-ellipsis min-[48rem]:[&>span:not(:first-child):not(:last-child)]:shrink-0 [&>span:not(:last-child)]:after:ml-[0.55rem] [&>span:not(:last-child)]:after:content-['·']">
+        <p className="text-muted-foreground m-0 flex min-w-0 flex-wrap gap-x-[0.55rem] text-base min-[48rem]:flex-nowrap min-[48rem]:overflow-hidden min-[48rem]:whitespace-nowrap [&>span:first-child]:min-w-0 min-[48rem]:[&>span:first-child]:overflow-hidden min-[48rem]:[&>span:first-child]:text-ellipsis min-[48rem]:[&>span:last-child]:min-w-0 min-[48rem]:[&>span:last-child]:overflow-hidden min-[48rem]:[&>span:last-child]:text-ellipsis min-[48rem]:[&>span:not(:first-child):not(:last-child)]:shrink-0 [&>span:not(:last-child)]:after:ml-[0.55rem] [&>span:not(:last-child)]:after:content-['·']">
           <span>{item.owner ?? "Owner unavailable"}</span>
           <span>{typeLabels[item.type]}</span>
           {classLabel ? <span>{classLabel}</span> : null}
         </p>
       </div>
       <div
-        className="grid min-w-[10rem] content-center justify-items-end gap-1.5 whitespace-nowrap border-border border-l px-4 py-3 tabular-nums max-[48rem]:min-w-[6.5rem] max-[48rem]:py-4"
+        className="border-border grid min-w-[10rem] content-center justify-items-end gap-1.5 border-l px-4 py-3 whitespace-nowrap tabular-nums max-[48rem]:min-w-[6.5rem] max-[48rem]:py-4"
         data-slot="result-meta"
       >
         <span
           className={cn(
-            "inline-flex min-h-6 items-center rounded-sm border px-2 py-0.5 font-semibold text-xs uppercase tracking-[0.1em]",
+            "inline-flex min-h-6 items-center rounded-sm border px-2 py-0.5 text-xs font-semibold tracking-[0.1em] uppercase",
             statusChipClasses[item.status]
           )}
           data-slot="result-status"
@@ -107,7 +109,7 @@ export function MarkResultContent({
           {statusChipLabels[item.status]}
         </span>
         {item.statusDate ? (
-          <p className="m-0 text-base text-muted-foreground">
+          <p className="text-muted-foreground m-0 text-base">
             <time dateTime={item.statusDate}>{item.statusDate}</time>
           </p>
         ) : null}

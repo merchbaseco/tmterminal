@@ -1,19 +1,19 @@
 {
   "name": "@tmterminal/http-client",
-  "private": true,
   "version": "6.0.0",
+  "private": true,
   "description": "Typed HTTP client for the Trademark Terminal API",
+  "homepage": "https://github.com/merchbaseco/tmterminal#readme",
+  "bugs": "https://github.com/merchbaseco/tmterminal/issues",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/merchbaseco/tmterminal.git",
     "directory": "packages/http-client"
   },
-  "homepage": "https://github.com/merchbaseco/tmterminal#readme",
-  "bugs": "https://github.com/merchbaseco/tmterminal/issues",
-  "type": "module",
   "files": [
     "dist"
   ],
+  "type": "module",
   "exports": {
     ".": {
       "types": "./dist/index.d.mts",

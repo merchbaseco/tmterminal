@@ -6,6 +6,7 @@ import Fastify, {
   type FastifyRequest,
   type FastifyServerOptions,
 } from "fastify";
+
 import { isMcpPath, originAssertion, requestSurface } from "../auth/request-boundary.ts";
 import { createConfiguredTmterminalAccess, type TmterminalAccess } from "../auth/service-access.ts";
 import { buildRevision } from "../build-revision.ts";

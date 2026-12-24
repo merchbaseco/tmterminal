@@ -1,5 +1,5 @@
-import { HugeiconsIcon } from "@hugeicons/react";
 import { ArrowDown01Icon } from "@hugeicons-pro/core-stroke-rounded";
+import { HugeiconsIcon } from "@hugeicons/react";
 import { type InfiniteData, useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
 import { useWindowVirtualizer } from "@tanstack/react-virtual";
 import type { inferRouterInputs, inferRouterOutputs } from "@trpc/server";
@@ -12,8 +12,10 @@ import {
   useRef,
   useState,
 } from "react";
+
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+
 import type { AppRouter } from "../../server/src/api/router.ts";
 import { ComposerScrim } from "./composer-scrim.tsx";
 import { LegalFooter } from "./legal-footer.tsx";
@@ -445,7 +447,7 @@ export function SearchPage({
             <HugeiconsIcon
               aria-hidden="true"
               className={cn(
-                "size-4 text-muted-foreground transition-transform duration-[120ms] ease-out",
+                "text-muted-foreground size-4 transition-transform duration-[120ms] ease-out",
                 filtersOpen && "rotate-180"
               )}
               icon={ArrowDown01Icon}
@@ -455,7 +457,7 @@ export function SearchPage({
         <section
           aria-label="Search options"
           className={cn(
-            "grid grid-cols-[minmax(0,1fr)_var(--search-side-column)] items-stretch border border-border border-t-0 max-[48rem]:hidden max-[48rem]:grid-cols-2 min-[48rem]:[&_[name=sort]]:border-l",
+            "border-border grid grid-cols-[minmax(0,1fr)_var(--search-side-column)] items-stretch border border-t-0 max-[48rem]:hidden max-[48rem]:grid-cols-2 min-[48rem]:[&_[name=sort]]:border-l",
             filtersOpen && "max-[48rem]:grid"
           )}
           hidden={!state.query}
@@ -473,11 +475,11 @@ export function SearchPage({
             {/* biome-ignore lint/a11y/useSemanticElements: A native fieldset legend sits off-grid and breaks the shared filter baseline. */}
             <div
               aria-labelledby="search-match-label"
-              className="flex min-h-16 min-w-0 flex-wrap content-center items-center gap-x-4 gap-y-1 border-0 border-border border-r px-4 py-3 max-[48rem]:col-span-full max-[48rem]:border-r-0 max-[48rem]:border-b [&_input]:accent-primary [&_label]:flex [&_label]:items-center [&_label]:gap-2 [&_label]:font-semibold [&_label]:text-base"
+              className="border-border [&_input]:accent-primary flex min-h-16 min-w-0 flex-wrap content-center items-center gap-x-4 gap-y-1 border-0 border-r px-4 py-3 max-[48rem]:col-span-full max-[48rem]:border-r-0 max-[48rem]:border-b [&_label]:flex [&_label]:items-center [&_label]:gap-2 [&_label]:text-base [&_label]:font-semibold"
               role="group"
             >
               <span
-                className="utility-label basis-full text-muted-foreground"
+                className="utility-label text-muted-foreground basis-full"
                 id="search-match-label"
               >
                 Match
@@ -509,7 +511,7 @@ export function SearchPage({
                 </>
               ) : null}
               {state.mode === "wildcard" ? (
-                <span className="font-semibold text-base text-muted-foreground">
+                <span className="text-muted-foreground text-base font-semibold">
                   Whole mark, as written
                 </span>
               ) : (
@@ -562,16 +564,16 @@ export function SearchPage({
       </div>
 
       {query.isPending && state.query ? (
-        <p className="m-0 border-border border-x border-b px-4 py-12 text-base">
+        <p className="border-border m-0 border-x border-b px-4 py-12 text-base">
           Searching Class 025…
         </p>
       ) : null}
       {query.error ? (
-        <div className="flex items-center justify-between gap-4 border-border border-x border-b px-4">
+        <div className="border-border flex items-center justify-between gap-4 border-x border-b px-4">
           <p
             className={cn(
-              "m-0 py-8 text-destructive-foreground",
-              expectedUnavailable && "py-4 text-foreground"
+              "text-destructive-foreground m-0 py-8",
+              expectedUnavailable && "text-foreground py-4"
             )}
             role="alert"
           >
@@ -668,7 +670,7 @@ export function SearchPage({
             </ol>
           </div>
           {query.isFetchingNextPage ? (
-            <p className="m-0 border-border border-b px-4 py-12 text-base">Loading more results…</p>
+            <p className="border-border m-0 border-b px-4 py-12 text-base">Loading more results…</p>
           ) : null}
         </section>
       ) : null}

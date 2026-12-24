@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+
 import { GlobalRegistrator } from "@happy-dom/global-registrator";
 
 const releasedVersion = readFileSync(join(import.meta.dir, "../../../VERSION"), "utf8").trim();

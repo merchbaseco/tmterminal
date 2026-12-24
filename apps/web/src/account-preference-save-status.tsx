@@ -1,5 +1,5 @@
-import { HugeiconsIcon } from "@hugeicons/react";
 import { Loading03Icon, Tick01Icon } from "@hugeicons-pro/core-stroke-rounded";
+import { HugeiconsIcon } from "@hugeicons/react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 
 const feedbackTransition = {
@@ -20,7 +20,7 @@ export function AccountPreferenceSaveStatus({
 
   if (error) {
     return (
-      <p className="m-0 shrink-0 text-base text-destructive-foreground" role="alert">
+      <p className="text-destructive-foreground m-0 shrink-0 text-base" role="alert">
         {error}
       </p>
     );
@@ -35,7 +35,7 @@ export function AccountPreferenceSaveStatus({
   }
 
   return (
-    <div className="relative min-h-6 min-w-24 shrink-0 text-base text-muted-foreground">
+    <div className="text-muted-foreground relative min-h-6 min-w-24 shrink-0 text-base">
       <AnimatePresence initial={false}>
         {visible ? (
           <motion.span

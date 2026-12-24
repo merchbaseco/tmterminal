@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+
 import { ServiceAccessError } from "@merchbaseco/access";
 import type postgres from "postgres";
 

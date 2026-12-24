@@ -1,9 +1,9 @@
-import { HugeiconsIcon } from "@hugeicons/react";
 import {
   Cancel01Icon,
   ComputerTerminal01Icon,
   Menu01Icon,
 } from "@hugeicons-pro/core-stroke-rounded";
+import { HugeiconsIcon } from "@hugeicons/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createTRPCClient, httpLink } from "@trpc/client";
 import {
@@ -19,9 +19,11 @@ import {
   useRef,
   useState,
 } from "react";
+
 import { Button } from "@/components/ui/button";
 import { Menu, MenuLinkItem, MenuPopup, MenuTrigger } from "@/components/ui/menu";
 import { cn } from "@/lib/utils";
+
 import type { AppRouter } from "../../server/src/api/router.ts";
 import { AccountMenu } from "./account-menu.tsx";
 import { AccountPage, type AccountPreferencesApi } from "./account-page.tsx";
@@ -396,16 +398,16 @@ function TopBar({ pathname }: { pathname: string }) {
       <div className="page-shell relative grid min-h-[4.5rem] grid-cols-[1fr_auto_auto] items-center py-3 max-[48rem]:grid-cols-[1fr_auto] max-[48rem]:gap-y-1">
         <a
           aria-label="Trademark Terminal home"
-          className="inline-flex h-9 w-fit items-center gap-2 self-center justify-self-start rounded-[var(--radius)] bg-[#151616] pr-2 pl-2.5 no-underline focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 dark:border dark:border-border"
+          className="focus-visible:outline-primary dark:border-border inline-flex h-9 w-fit items-center gap-2 self-center justify-self-start rounded-[var(--radius)] bg-[#151616] pr-2 pl-2.5 no-underline focus-visible:outline-2 focus-visible:outline-offset-2 dark:border"
           href="/search"
           onClick={navigate}
         >
-          <span className="font-[900] text-[#f5f2ea] text-[0.8125rem] leading-none tracking-[-0.02em]">
+          <span className="text-[0.8125rem] leading-none font-[900] tracking-[-0.02em] text-[#f5f2ea]">
             TRADEMARK
           </span>
           <HugeiconsIcon
             aria-hidden="true"
-            className="size-[1.15rem] text-primary"
+            className="text-primary size-[1.15rem]"
             icon={ComputerTerminal01Icon}
             strokeWidth={2}
           />

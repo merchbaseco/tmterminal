@@ -1,4 +1,5 @@
 import type { IncomingHttpHeaders } from "node:http";
+
 import { ServiceAccessError } from "@merchbaseco/access";
 
 const loopbackHost = /^(?:127\.0\.0\.1|localhost|\[::1\])(?::\d{1,5})?$/;

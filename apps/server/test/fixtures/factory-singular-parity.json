@@ -431,11 +431,7 @@
     {
       "text": "Plant Lady Funny Cats Gardening",
       "key": "plant lady funny cat gardening",
-      "singularForms": [
-        ["plant lady funny cat"],
-        ["lady funny cat"],
-        ["funny cat"]
-      ]
+      "singularForms": [["plant lady funny cat"], ["lady funny cat"], ["funny cat"]]
     },
     {
       "text": "cats",

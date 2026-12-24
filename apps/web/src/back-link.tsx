@@ -1,5 +1,5 @@
-import { HugeiconsIcon } from "@hugeicons/react";
 import { ArrowLeft02Icon } from "@hugeicons-pro/core-stroke-rounded";
+import { HugeiconsIcon } from "@hugeicons/react";
 import type { MouseEvent, ReactNode } from "react";
 
 export type BackLinkClick = (event: MouseEvent) => void;
@@ -24,7 +24,7 @@ export function BackLink({
     <>
       <span
         aria-hidden="true"
-        className="-translate-1/2 absolute top-1/2 left-1/2 pointer-fine:hidden size-[max(100%,3rem)]"
+        className="absolute top-1/2 left-1/2 size-[max(100%,3rem)] -translate-1/2 pointer-fine:hidden"
       />
       <HugeiconsIcon aria-hidden="true" className="size-4 shrink-0" icon={ArrowLeft02Icon} />
       {children}

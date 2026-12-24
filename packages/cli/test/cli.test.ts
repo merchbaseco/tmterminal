@@ -1,4 +1,5 @@
 import { expect, test } from "bun:test";
+
 import { TmterminalError, type Trademark, type TrademarkSearchPage } from "@tmterminal/http-client";
 
 import { type CliClient, type CliDependencies, runCli } from "../src/run.ts";

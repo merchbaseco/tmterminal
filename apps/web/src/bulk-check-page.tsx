@@ -9,8 +9,10 @@ import {
   useRef,
   useState,
 } from "react";
+
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+
 import type { AppRouter } from "../../server/src/api/router.ts";
 import {
   CheckOptions,
@@ -210,7 +212,7 @@ export function BulkCheckPage({
         />
         <CheckOptions onChange={changeOptions} value={options} />
         {hasTooManyQueries ? (
-          <p className="m-0 border-border border-x border-b px-4 py-3 text-destructive-foreground">
+          <p className="border-border text-destructive-foreground m-0 border-x border-b px-4 py-3">
             Bulk check accepts up to 100 phrases.
           </p>
         ) : null}
@@ -218,7 +220,7 @@ export function BulkCheckPage({
 
       {mutation.error ? (
         <p
-          className="m-0 border-border border-x border-b px-4 py-6 text-destructive-foreground"
+          className="border-border text-destructive-foreground m-0 border-x border-b px-4 py-6"
           role="alert"
         >
           Phrases could not be checked. Try again.
@@ -263,7 +265,7 @@ function PhraseNavigator({
   return (
     <section
       aria-label="Checked phrases"
-      className="grid grid-cols-[minmax(0,1fr)_var(--search-side-column)] border-border border-x border-b max-[48rem]:grid-cols-1"
+      className="border-border grid grid-cols-[minmax(0,1fr)_var(--search-side-column)] border-x border-b max-[48rem]:grid-cols-1"
     >
       <div className="flex flex-wrap items-center gap-x-4 gap-y-3 px-4 py-5">
         {queries.map((item, index) => (
@@ -276,8 +278,8 @@ function PhraseNavigator({
           />
         ))}
       </div>
-      <div className="flex min-w-[10rem] items-center justify-center border-border border-l px-4 py-3 max-[48rem]:min-w-0 max-[48rem]:justify-start max-[48rem]:border-t max-[48rem]:border-l-0">
-        <p className="m-0 whitespace-nowrap text-base text-muted-foreground tabular-nums sm:text-sm">
+      <div className="border-border flex min-w-[10rem] items-center justify-center border-l px-4 py-3 max-[48rem]:min-w-0 max-[48rem]:justify-start max-[48rem]:border-t max-[48rem]:border-l-0">
+        <p className="text-muted-foreground m-0 text-base whitespace-nowrap tabular-nums sm:text-sm">
           {queries.length} {queries.length === 1 ? "phrase" : "phrases"}
         </p>
       </div>
@@ -316,7 +318,7 @@ function PhraseSelection({
       aria-label={`${item.query}, no live matches`}
       aria-pressed={active}
       className={cn(
-        "cursor-pointer border-0 bg-transparent p-0 font-[650] text-muted-foreground underline decoration-2 decoration-border underline-offset-4 hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2",
+        "text-muted-foreground decoration-border hover:text-foreground focus-visible:outline-ring cursor-pointer border-0 bg-transparent p-0 font-[650] underline decoration-2 underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2",
         active && "text-foreground decoration-foreground"
       )}
       onClick={select}
@@ -403,13 +405,13 @@ function BulkTrademarkResults({
   return (
     <section aria-label={`Trademark results for ${item.query}`} className="border-border border-x">
       {query.isPending ? (
-        <p className="m-0 border-border border-b px-4 py-12 text-base">
+        <p className="border-border m-0 border-b px-4 py-12 text-base">
           Loading trademark results…
         </p>
       ) : null}
       {query.error ? (
-        <div className="flex items-center justify-between gap-4 border-border border-b px-4 py-5">
-          <p className="m-0 text-destructive-foreground" role="alert">
+        <div className="border-border flex items-center justify-between gap-4 border-b px-4 py-5">
+          <p className="text-destructive-foreground m-0" role="alert">
             {conflict
               ? "Trademark data changed while these results were open."
               : "Results could not be loaded. Try checking the phrases again."}
@@ -457,7 +459,7 @@ function BulkTrademarkResults({
             />
           )}
           {query.hasNextPage ? (
-            <div className="flex justify-center border-border border-b px-4 py-5">
+            <div className="border-border flex justify-center border-b px-4 py-5">
               <Button
                 className="pill-button"
                 loading={query.isFetchingNextPage}

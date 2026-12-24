@@ -1,5 +1,6 @@
 import { initTRPC, TRPCError } from "@trpc/server";
 import { z } from "zod";
+
 import { searchPreferencesSchema } from "../account-preferences.ts";
 import { DataVersionConflictError } from "../queries/data-snapshot.ts";
 import type {

@@ -1,4 +1,3 @@
-import { HugeiconsIcon } from "@hugeicons/react";
 import {
   AccountSetting01Icon,
   ArrowDown01Icon,
@@ -7,7 +6,9 @@ import {
   Moon02Icon,
   Sun03Icon,
 } from "@hugeicons-pro/core-stroke-rounded";
+import { HugeiconsIcon } from "@hugeicons/react";
 import { useCallback, useState } from "react";
+
 import { Button } from "@/components/ui/button";
 import {
   Menu,
@@ -19,6 +20,7 @@ import {
   MenuRadioItem,
   MenuTrigger,
 } from "@/components/ui/menu";
+
 import { type Appearance, saveAppearance, savedAppearance } from "./appearance.ts";
 import { useSession } from "./session.tsx";
 
@@ -37,7 +39,7 @@ export function AccountMenu() {
         aria-label={"Account menu"}
         render={
           <Button
-            className="pill-button topbar-control hover:topbar-control-active group gap-1.5 border-border pr-1 pl-2"
+            className="pill-button topbar-control hover:topbar-control-active group border-border gap-1.5 pr-1 pl-2"
             size="default"
             variant="ghost"
           />
@@ -45,7 +47,7 @@ export function AccountMenu() {
       >
         <HugeiconsIcon
           aria-hidden="true"
-          className="size-4 shrink-0 text-muted-foreground transition-transform duration-[120ms] ease-out group-data-[popup-open]:rotate-180"
+          className="text-muted-foreground size-4 shrink-0 transition-transform duration-[120ms] ease-out group-data-[popup-open]:rotate-180"
           icon={ArrowDown01Icon}
         />
         <HugeiconsIcon
@@ -56,7 +58,7 @@ export function AccountMenu() {
       </MenuTrigger>
       <MenuPopup
         align="end"
-        className="w-72 rounded-xl border-border bg-popover shadow-none before:hidden [&>div]:flex [&>div]:flex-col [&>div]:gap-2 [&>div]:p-2"
+        className="border-border bg-popover w-72 rounded-xl shadow-none before:hidden [&>div]:flex [&>div]:flex-col [&>div]:gap-2 [&>div]:p-2"
       >
         <div className="flex min-w-0 items-center gap-3 px-2 py-2 text-base sm:text-sm">
           <HugeiconsIcon
@@ -66,7 +68,7 @@ export function AccountMenu() {
           />
           <div className="min-w-0">
             <p className="m-0 truncate font-semibold">Merchbase account</p>
-            <p className="m-0 truncate text-muted-foreground">Cloudflare Access</p>
+            <p className="text-muted-foreground m-0 truncate">Cloudflare Access</p>
           </div>
         </div>
         <MenuItem onClick={manageAccount}>
@@ -85,7 +87,7 @@ export function AccountMenu() {
             value={appearance}
           >
             <MenuRadioItem
-              className="grid-cols-[0_1fr] gap-0 px-2 data-checked:bg-accent [&>span>svg]:hidden"
+              className="data-checked:bg-accent grid-cols-[0_1fr] gap-0 px-2 [&>span>svg]:hidden"
               value="light"
             >
               <span className="flex items-center gap-2">
@@ -94,7 +96,7 @@ export function AccountMenu() {
               </span>
             </MenuRadioItem>
             <MenuRadioItem
-              className="grid-cols-[0_1fr] gap-0 px-2 data-checked:bg-accent [&>span>svg]:hidden"
+              className="data-checked:bg-accent grid-cols-[0_1fr] gap-0 px-2 [&>span>svg]:hidden"
               value="dark"
             >
               <span className="flex items-center gap-2">
@@ -103,7 +105,7 @@ export function AccountMenu() {
               </span>
             </MenuRadioItem>
             <MenuRadioItem
-              className="grid-cols-[0_1fr] gap-0 px-2 data-checked:bg-accent [&>span>svg]:hidden"
+              className="data-checked:bg-accent grid-cols-[0_1fr] gap-0 px-2 [&>span>svg]:hidden"
               value="system"
             >
               <span className="flex items-center gap-2">

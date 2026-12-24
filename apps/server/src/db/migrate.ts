@@ -1,4 +1,5 @@
 import { fileURLToPath } from "node:url";
+
 import { assertDevCloudflareAccessTarget } from "@merchbaseco/access/dev";
 import { drizzle } from "drizzle-orm/postgres-js";
 import { migrate } from "drizzle-orm/postgres-js/migrator";

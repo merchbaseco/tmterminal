@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, expect, test } from "bun:test";
+
 import postgres from "postgres";
 
 import { buildServer } from "../../src/api/server.ts";

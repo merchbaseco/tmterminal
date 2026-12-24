@@ -1,9 +1,9 @@
-import { HugeiconsIcon } from "@hugeicons/react";
 import {
   LeftToRightListBulletIcon,
   Search01Icon,
   TextIcon,
 } from "@hugeicons-pro/core-stroke-rounded";
+import { HugeiconsIcon } from "@hugeicons/react";
 import {
   type ChangeEvent,
   type FormEvent,
@@ -14,8 +14,10 @@ import {
   useRef,
   useState,
 } from "react";
+
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+
 import { BackLink } from "./back-link.tsx";
 
 export type SearchTool = "bulk" | "marks" | "text";
@@ -29,7 +31,7 @@ const tools = [
 export function SearchMasthead() {
   return (
     <header>
-      <p className="mb-4 font-[650] text-base">Trademark search for Print on Demand sellers.</p>
+      <p className="mb-4 text-base font-[650]">Trademark search for Print on Demand sellers.</p>
       <h1 className="display-masthead m-0 max-w-[10ch] text-[clamp(2.75rem,min(12.5vw,18dvh),14rem)]">
         TRADEMARK
         <br />
@@ -123,7 +125,7 @@ export function SearchComposer({
     );
   } else if (onNavigate) {
     header = (
-      <nav aria-label="Search mode" className="overflow-x-auto border border-border border-b-0">
+      <nav aria-label="Search mode" className="border-border overflow-x-auto border border-b-0">
         <div className="grid min-w-[26rem] grid-cols-3">
           {tools.map((tool) => (
             <SearchToolLink
@@ -145,7 +147,7 @@ export function SearchComposer({
       {header}
       <div
         className={cn(
-          "grid border border-border [--search-control-height:4.25rem]",
+          "border-border grid border [--search-control-height:4.25rem]",
           stackedAction
             ? "grid-cols-1 has-[:focus-visible]:[&>[data-slot=button]]:border-t-transparent"
             : "grid-cols-[minmax(0,1fr)_var(--search-side-column)] max-[48rem]:grid-cols-[minmax(0,1fr)_7.5rem] has-[:focus-visible]:[&>[data-slot=button]]:border-l-transparent",
@@ -158,13 +160,13 @@ export function SearchComposer({
         </label>
         <div
           className={cn(
-            "relative min-w-0 before:pointer-events-none before:absolute before:inset-0 before:z-20 before:border before:border-transparent before:content-[''] has-[:focus-visible]:before:border-ring",
+            "has-[:focus-visible]:before:border-ring relative min-w-0 before:pointer-events-none before:absolute before:inset-0 before:z-20 before:border before:border-transparent before:content-['']",
             multiline && "min-h-32"
           )}
         >
           {multiline ? (
             <textarea
-              className="block min-h-32 w-full resize-y border-0 bg-transparent px-[clamp(1rem,2vw,1.5rem)] py-5 font-semibold text-foreground text-xl tracking-[-0.035em] outline-none placeholder:font-medium placeholder:text-muted-foreground/72 focus-visible:outline-none"
+              className="text-foreground placeholder:text-muted-foreground/72 block min-h-32 w-full resize-y border-0 bg-transparent px-[clamp(1rem,2vw,1.5rem)] py-5 text-xl font-semibold tracking-[-0.035em] outline-none placeholder:font-medium focus-visible:outline-none"
               id={`${name}-field`}
               maxLength={maxLength}
               name={name}
@@ -176,7 +178,7 @@ export function SearchComposer({
           ) : (
             <input
               autoComplete="off"
-              className="h-[var(--search-control-height)] w-full border-0 bg-transparent px-[clamp(1rem,2vw,1.5rem)] py-0 font-semibold text-foreground text-xl leading-none tracking-[-0.035em] outline-none placeholder:text-muted-foreground/72 focus-visible:outline-none"
+              className="text-foreground placeholder:text-muted-foreground/72 h-[var(--search-control-height)] w-full border-0 bg-transparent px-[clamp(1rem,2vw,1.5rem)] py-0 text-xl leading-none font-semibold tracking-[-0.035em] outline-none focus-visible:outline-none"
               id={`${name}-field`}
               maxLength={maxLength}
               name={name}
@@ -190,7 +192,7 @@ export function SearchComposer({
         </div>
         <Button
           className={cn(
-            "h-full min-h-[var(--search-control-height)] w-full rounded-none border-0 border-border px-[clamp(1.5rem,3vw,2.5rem)] text-[clamp(1.125rem,1.5vw,1.4rem)] shadow-none before:rounded-none",
+            "border-border h-full min-h-[var(--search-control-height)] w-full rounded-none border-0 px-[clamp(1.5rem,3vw,2.5rem)] text-[clamp(1.125rem,1.5vw,1.4rem)] shadow-none before:rounded-none",
             stackedAction ? "min-h-16 border-t" : "border-l"
           )}
           data-slot="button"
@@ -236,7 +238,7 @@ function SearchToolLink({
     <a
       aria-current={active ? "page" : undefined}
       className={cn(
-        "flex min-h-11 items-center justify-center gap-2 border-border border-r px-3 text-center text-base text-muted-foreground no-underline last:border-r-0 hover:bg-accent hover:text-foreground focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-primary focus-visible:-outline-offset-2",
+        "border-border text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:outline-primary flex min-h-11 items-center justify-center gap-2 border-r px-3 text-center text-base no-underline last:border-r-0 focus-visible:z-10 focus-visible:outline-2 focus-visible:-outline-offset-2",
         active && "bg-accent text-foreground"
       )}
       href={href}

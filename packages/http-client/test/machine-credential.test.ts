@@ -1,4 +1,5 @@
 import { expect, test } from "bun:test";
+
 import { createTmterminalClient, isMerchbaseApiKey } from "../src/index.ts";
 
 const key =

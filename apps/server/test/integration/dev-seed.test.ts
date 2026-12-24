@@ -1,5 +1,7 @@
 import { afterAll, beforeAll, expect, test } from "bun:test";
+
 import postgres from "postgres";
+
 import { defaultSearchPreferences } from "../../src/account-preferences.ts";
 import { migrateDatabase } from "../../src/db/migrate.ts";
 import {
