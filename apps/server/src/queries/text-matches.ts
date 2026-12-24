@@ -20,15 +20,12 @@ export function matchTexts(
     const queriedTerms = new Set<string>();
     const texts: MatchTextsResult["texts"] = [];
 
-    // Bound candidate materialization to one validated document at a time. A document can
-    // produce O(tokens²) spans, so combining the maximum 100 documents would amplify one
-    // authenticated request into gigabytes of transient strings.
+    // WARNING: one text makes O(tokens²) spans. Matching 100 texts at once needs gigabytes of memory.
     for (const { id, text } of input.texts) {
       const terms = candidateTextTerms(text).filter((term) => !queriedTerms.has(term));
       for (const term of terms) {
         queriedTerms.add(term);
       }
-      // biome-ignore lint/performance/noAwaitInLoops: Sequential reads keep O(tokens²) candidate materialization bounded to one document.
       const candidates = await readCandidates(transaction, terms, input);
       for (const candidate of candidates) {
         const matches = candidatesByTerm.get(candidate.normalizedTerm) ?? [];

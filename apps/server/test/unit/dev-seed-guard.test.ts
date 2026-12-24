@@ -5,12 +5,6 @@ import {
   SeedTargetRefusedError,
 } from "../../src/dev-seed/local-database-guard.ts";
 
-/**
- * The guard is the last refusal in front of `bun run db:seed:dev`. Development
- * is loopback by default; these cases keep an overridden off-box URL from
- * wiping live tables.
- */
-
 const nodeEnvProduction = /NODE_ENV is production/;
 const unparseable = /not a parseable URL/;
 const namedTarget = /db\.internal:5432\/tmturtle/;

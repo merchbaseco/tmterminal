@@ -519,7 +519,6 @@ function AttentionItems({ attention }: { attention: Outputs["status"]["attention
       <h3 className="sr-only" id="attention-heading">
         Needs attention
       </h3>
-      {/* biome-ignore lint/a11y/noRedundantRoles: list-none can remove list semantics in WebKit. */}
       <ul className="m-0 list-none p-0" role="list">
         {attention.items.map((item) => (
           <li

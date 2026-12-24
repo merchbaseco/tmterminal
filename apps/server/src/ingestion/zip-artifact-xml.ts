@@ -57,7 +57,6 @@ async function findZipEndOfCentralDirectory(archivePath: string) {
     const tail = Buffer.allocUnsafe(tailSize);
     let bytesRead = 0;
     while (bytesRead < tailSize) {
-      // biome-ignore lint/performance/noAwaitInLoops: One bounded tail buffer must be filled in file order.
       const result = await archive.read(
         tail,
         bytesRead,

@@ -35,7 +35,7 @@ export const machineCredentialHeaders = (value: string) => {
     }
     return { "CF-Access-Client-Id": body.clientId, "CF-Access-Client-Secret": body.clientSecret };
   } catch {
-    // biome-ignore lint/style/useErrorCause: Parser errors can contain the credential.
+    // WARNING: the parser's error can contain the credential, so never attach it as the cause.
     throw invalid();
   }
 };

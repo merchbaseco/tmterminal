@@ -10,12 +10,6 @@ import {
   statusEventVocabulary,
 } from "./vocabulary.ts";
 
-/**
- * The rows hanging off one mark: its international classes and the goods and
- * services wording for each, its owners, and the prosecution events the mark
- * detail page prints as a timeline.
- */
-
 const secondClassChance = 0.35;
 const secondOwnerChance = 0.18;
 const activeClassStatusCode = "6";
@@ -42,7 +36,6 @@ export function addClassesAndGoods(input: {
       international_code: internationalCode,
       ordinal: index + 1,
       serial_number: serialNumber,
-      // 6 is the active class status code; see ACTIVE_CLASS_STATUS_CODE.
       status_code: activeClassStatusCode,
       status_date: transactionDate,
     });
@@ -54,8 +47,6 @@ export function addClassesAndGoods(input: {
         ordinal: index + 1,
         serial_number: serialNumber,
         text: random.pick(wording),
-        // GS<class><sequence> is the USPTO type code shape the mark summary
-        // ranks on when it picks an excerpt.
         type_code: `GS${internationalCode}${index + 1}`,
       });
     }
@@ -109,7 +100,6 @@ export function addStatusEvents(input: {
       code: event.code,
       description: event.description,
       event_date: eventDate,
-      // Unique per mark: the vocabulary is sampled without replacement.
       event_key: `${event.code}-${index + 1}`,
       event_number: String(index + 1),
       serial_number: serialNumber,

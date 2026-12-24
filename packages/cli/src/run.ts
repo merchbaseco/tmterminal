@@ -51,14 +51,12 @@ function normalizeOrigin(value: string) {
 }
 
 function success(data: unknown): CliResult {
-  // biome-ignore assist/source/useSortedKeys: JSON field order is part of the CLI envelope contract.
   return { exitCode: 0, stderr: "", stdout: `${JSON.stringify({ ok: true, data })}\n` };
 }
 
 export function failureResult(code: string, message: string): CliResult {
   return {
     exitCode: 1,
-    // biome-ignore assist/source/useSortedKeys: JSON field order is part of the CLI envelope contract.
     stderr: `${JSON.stringify({ ok: false, error: { code, message, details: {} } })}\n`,
     stdout: "",
   };
@@ -115,7 +113,6 @@ function screen(
   }
   const { singular, type } = invocation;
   const [text] = texts;
-  // Several texts are named by their position, starting at 1.
   return texts.length === 1 && text !== undefined
     ? client.trademarks.screen({ singular, text, type })
     : client.trademarks.screen({
@@ -135,7 +132,6 @@ function bulkCheckInput(invocation: Extract<CliCommand, { kind: "bulk-check" }>,
   if (phrases.some((phrase) => phrase.length > 200)) {
     throw new BadRequestError("Each phrase must contain at most 200 characters");
   }
-  // Ids match the website's Bulk Check lines.
   return {
     queries: phrases.map((query, index) => ({ id: `line-${index + 1}`, query })),
     singular: invocation.singular,
@@ -184,7 +180,6 @@ export async function runCli(args: string[], dependencies: CliDependencies): Pro
             "API key validation returned an invalid credential context"
           );
         }
-        // biome-ignore assist/source/useSortedKeys: JSON field order is part of the CLI envelope contract.
         return success({
           origin: authenticated.origin,
           credentialSource: authenticated.selected.source,

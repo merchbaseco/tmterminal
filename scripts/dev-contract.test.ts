@@ -71,8 +71,6 @@ while :; do :; done
   );
   await chmod(join(root, "apps/docs/node_modules/.bin/vitepress"), 0o755);
 
-  // The re-exec under `varlock run` has already happened at this point, so the
-  // resolved environment is supplied directly — the same seam varlock fills.
   const process = Bun.spawn(["/bin/sh", join(root, "scripts", "dev")], {
     env: {
       FAKE_BUN_LOG: log,
@@ -102,8 +100,6 @@ while :; do :; done
         "api|postgres://tmturtle:secret@127.0.0.1:5437/tmturtle|4101|127.0.0.1|apps/server/src/server.ts"
       )
     );
-    // The bind address is the Vite config's to decide from TMTERMINAL_DEV_HOST,
-    // so the command line carries only the port.
     expect(calls).toContain("web|4101|apps/web --port 4100");
     expect(calls).toContain("docs|dev apps/docs --port 5174 --host 127.0.0.1");
     expect(calls.join("\n")).not.toContain("worker");
@@ -127,8 +123,6 @@ async function runSessionStart(installed: boolean) {
     new URL("./claude-session-start", import.meta.url),
     join(root, "scripts", "claude-session-start")
   );
-  // The hook sources the shared install-token helper, so the fixture mirrors
-  // the real script layout.
   await copyFile(
     new URL("./install-tokens", import.meta.url),
     join(root, "scripts", "install-tokens")
@@ -151,9 +145,6 @@ else
 fi
 `
   );
-  // The install credentials are @internal, so they are fetched with
-  // `varlock printenv` under the install switch rather than exported by
-  // `varlock run`.
   await Bun.write(
     join(bin, "bunx"),
     `#!/bin/sh
@@ -198,13 +189,11 @@ test("the session hook prepares a fresh checkout for the dev preview", async () 
     await readFile(new URL("../.claude/settings.json", import.meta.url), "utf8")
   );
   expect(settings.hooks.SessionStart[0].hooks[0].command).toMatch(sessionHookCommand);
-  // Cloud sessions run the fleet bootstrap instead of the local preview hook.
   expect(settings.hooks.SessionStart[1].matcher).toBe("startup|resume");
   expect(settings.hooks.SessionStart[1].hooks[0].command).toMatch(cloudHookCommand);
 
   const hook = await readFile(new URL("./claude-session-start", import.meta.url), "utf8");
   expect(hook).not.toContain("gh auth token");
-  // No plaintext env step: the hook neither reads nor asks for a .env file.
   expect(hook).not.toContain("Missing .env");
   expect(hook).not.toMatch(testsForAnEnvFile);
   expect(hook).not.toMatch(sourcesAnEnvFile);

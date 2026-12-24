@@ -1,29 +1,14 @@
-/**
- * Small deterministic generator so a seed run is varied but reproducible: the
- * same seed string always produces the same marks and the same source-file
- * history, while a new seed produces a different plausible week. Lehmer's
- * multiplicative generator, because it needs no bitwise arithmetic and every
- * intermediate stays inside a double.
- */
-
 const modulus = 2_147_483_647;
 const multiplier = 48_271;
 const hashMultiplier = 31;
 
 export interface SeededRandom {
-  /** Uniform float in [min, max). */
   between: (min: number, max: number) => number;
-  /** True with the given probability. */
   chance: (probability: number) => boolean;
-  /** Uniform integer in [min, max]. */
   int: (min: number, max: number) => number;
-  /** Uniform float in [0, 1). */
   next: () => number;
-  /** Uniform element of a non-empty list. */
   pick: <T>(values: readonly T[]) => T;
-  /** A copy of the list in a deterministic shuffled order. */
   shuffle: <T>(values: readonly T[]) => T[];
-  /** The element a weight-ranked list would return, biased towards the front. */
   weighted: <T>(values: readonly T[], exponent: number) => T;
 }
 
@@ -81,7 +66,6 @@ export function createSeededRandom(seed: string): SeededRandom {
   };
 }
 
-/** Polynomial hash into the generator's non-zero state range. */
 function hashSeed(seed: string) {
   let hash = 7;
   for (let index = 0; index < seed.length; index += 1) {

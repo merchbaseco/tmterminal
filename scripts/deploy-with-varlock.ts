@@ -2,24 +2,6 @@ import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { delimiter, join } from "node:path";
 
-/**
- * The production deploy runs under the deploy-agent role: every venue that
- * deploys supplies its own 1Password identity under
- * DEPLOY_AGENT_PRODUCTION_OP_TOKEN. The self-hosted GitHub Actions runner on
- * the Mac mini injects the GitHub deploy agent's token from the `production`
- * environment (main only) —
- * the preferred path. When no identity is present this is a supervised operator
- * run, so the script re-execs itself under `op run`, resolving the Mac Mini
- * identity through 1Password desktop authorization.
- *
- * Delivery is Docker Compose: the schema resolves into the process environment
- * and Compose reads each value straight from there. No `--env-file`, and no
- * generated plaintext env file anywhere in this path.
- *
- * Runtime steps run under `varlock run`. The image build cannot, because
- * `varlock run` strips @internal items and the build needs the install tokens —
- * so it gets an explicitly constructed environment instead.
- */
 const bootstrapName = "DEPLOY_AGENT_PRODUCTION_OP_TOKEN";
 const operatorIdentity = "op://Automation/Production Varlock - Mac Mini/credential";
 const projectName = "tmterminal";
@@ -27,12 +9,7 @@ const varlockVersion = "1.16.1";
 
 const dryRun = process.argv.includes("--dry-run");
 
-// A leftover .env in the deploy checkout silently poisons the whole resolution:
-// varlock loads it at higher precedence than the schema, so its stale values
-// win, its `$` sequences are parsed as ref() expressions, and — once one item
-// fails to parse — every op() reference in the file reports "Unable to
-// authenticate with 1Password". That is how a superseded .env took another
-// repo's production down after its migration.
+// WARNING: a leftover .env beats the schema, and one bad value in it makes every op() lookup fail to authenticate.
 if (existsSync(".env")) {
   console.error(
     "A .env file exists in the deploy checkout. Varlock loads it at higher precedence than .env.schema, " +
@@ -45,15 +22,11 @@ if (existsSync(".env")) {
 const environment: NodeJS.ProcessEnv = {
   ...process.env,
   PATH: [join(process.cwd(), "node_modules", ".bin"), process.env.PATH ?? ""].join(delimiter),
-  // The schema's `@currentEnv=$VARLOCK_ENV` otherwise falls back to varlock's
-  // own inference, which resolves `development` anywhere outside CI. That would
-  // deliver Development-vault credentials to the production stack, so the
-  // production lifecycle is pinned here rather than left to the caller's shell.
+  // WARNING: outside CI Varlock assumes `development`, which would give production the development credentials.
   VARLOCK_ENV: "production",
 };
 
-// macOS system curl (used by scripts/deployment-smoke) still trusts the revoked
-// eMudhra roots (SEC-47). Point it at Homebrew's current CA bundle when present.
+// WARNING: macOS's own curl still trusts the revoked eMudhra roots (SEC-47).
 const homebrewCaBundle = "/opt/homebrew/etc/ca-certificates/cert.pem";
 if (!environment.CURL_CA_BUNDLE && existsSync(homebrewCaBundle)) {
   environment.CURL_CA_BUNDLE = homebrewCaBundle;
@@ -82,10 +55,7 @@ const capture = (command: string, args: string[], env = environment) => {
 const varlockRun = (args: string[], env = environment) =>
   run("bunx", [`varlock@${varlockVersion}`, "run", "--", ...args], env);
 
-// The shared workflow fetches the target SHA and moves HEAD. It does not
-// update origin/main, and the caller's GITHUB_SHA is the workflow event, not
-// that commit. Fetch main, then require HEAD to be the synced commit and an
-// ancestor of origin/main so a rollback still has to be a commit on main.
+// WARNING: the shared workflow moves HEAD but not origin/main, and its GITHUB_SHA is a different commit.
 const fetched = run("git", ["fetch", "origin", "main"]);
 if (fetched.status !== 0) {
   console.error("Refusing to deploy: could not fetch origin/main.");
@@ -99,27 +69,13 @@ if (!revision) {
 }
 environment.TMTERMINAL_REVISION = revision;
 
-// The image build needs two things at once: every @public value Compose
-// interpolates (ports, database identifiers, build arguments) and the two
-// @internal install credentials Compose mounts as BuildKit secrets. `varlock
-// run` supplies the first and strips the second, so the build runs inside a
-// varlock child that re-resolves the credentials for itself — the same shape
-// scripts/compose uses. --include-internal keeps the bootstrap token in that
-// child so the nested resolution has an identity.
-// VARLOCK_SPEC pins the nested resolution inside scripts/install-tokens. The
-// deploy checkout has no node_modules, so a bare `bunx varlock` there would
-// silently fetch whatever is newest on npm in the middle of a production
-// deploy.
+// WARNING: `varlock run` strips the install tokens, and with no node_modules a bare `bunx varlock` fetches the newest release.
 const buildCommand =
   `VARLOCK_SPEC="varlock@${varlockVersion}" . ./scripts/install-tokens; ` +
   `exec docker compose --project-name ${projectName} `;
 
 const composeArgs = ["--project-name", projectName];
 
-// Dry run stops here: rendering the Compose configuration forces every op()
-// reference in the schema to resolve and every `${VAR}` in compose.yml to
-// interpolate, so a missing 1Password item or an unset name fails before
-// anything is built or replaced.
 if (dryRun) {
   const rendered = spawnSync(
     "bunx",
@@ -141,8 +97,7 @@ if (dryRun) {
     process.exit(rendered.status ?? 1);
   }
 
-  // The rendered document contains resolved secrets, so only its shape is
-  // reported — never its contents.
+  // WARNING: the rendered document holds resolved secrets. Report only its shape.
   const services = [...(rendered.stdout ?? "").matchAll(/^ {2}([a-z][a-z0-9-]*):$/gmu)].map(
     (match) => match[1]
   );
@@ -181,8 +136,6 @@ const step = (label: string, args: string[]) => {
   }
 };
 
-// The worker stops before the schema changes, and the API follows, so no writer
-// is live while the one-shot migration runs.
 step("Stopping the API and worker", ["docker", "compose", ...composeArgs, "stop", "api", "worker"]);
 step("Starting the database", [
   "docker",
@@ -208,16 +161,12 @@ varlockRun(["docker", "compose", ...composeArgs, "ps"]);
 
 step("Deployment smoke", ["./scripts/deployment-smoke"]);
 
-// Deploy-time guard: name-diff what Docker actually baked into the containers
-// against the schema's sensitivity split.
 const verified = spawnSync("bun", ["scripts/verify-deployed-secrets.ts"], {
   env: environment,
   stdio: "inherit",
 });
 
-// Mac mini hygiene. Every deploy rebuilds the images and leaves the previous
-// ones dangling, so without this they pool on the host between deploys.
-// Dangling images only — never volumes, and never a blanket `system prune`.
+// WARNING: dangling images only. The volumes hold the only copy of the database.
 spawnSync("docker", ["image", "prune", "-f"], {
   env: environment,
   stdio: "inherit",

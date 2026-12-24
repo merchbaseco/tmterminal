@@ -1,28 +1,10 @@
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 
-/**
- * Deploy-time guard: name-diffs the environment Docker baked into the running
- * containers against the schema's sensitivity split.
- *
- * For a Compose service the platform's "delivered copy" is the container spec
- * Docker writes at `up` time, so that is what gets inspected. Values enter this
- * process (they are part of the inspect output) but are split off at the first
- * `=` and never printed, logged, or returned — only names leave.
- *
- * The inspect output is read as JSON rather than line-split text: Trademark
- * Terminal delivers a multi-line PEM (MERCHBASE_CLERK_JWT_KEY), and a naive
- * line split turns each continuation line into a bogus "delivered name".
- *
- * Fails when a delivered name is not a schema item (a stale name surviving a
- * rename), or when a production-required sensitive item never reached the API
- * container.
- */
+// WARNING: a delivered value can span lines, so read Docker's JSON, and never print anything after the `=`.
 const apiContainer = "tmterminal-api-1";
 const workerContainer = "tmterminal-worker-1";
 
-// Production-required sensitive items that deliberately never reach the API
-// container, with the reason. Everything else in that set must arrive there.
 const notDeliveredToApi = new Map([
   [
     "TMTERMINAL_DATABASE_PASSWORD",
@@ -34,11 +16,8 @@ const notDeliveredToApi = new Map([
   ],
 ]);
 
-// Production-required sensitive items the worker must carry.
 const requiredOnWorker = new Set(["TMTERMINAL_DATABASE_URL", "TMTERMINAL_USPTO_API_KEY"]);
 
-// Names the runtime image sets for itself rather than receiving from the
-// schema, plus the literal names the platform requires.
 const imageProvidedNames = new Set([
   "BUN_INSTALL_BIN",
   "BUN_RUNTIME_TRANSPILER_CACHE_PATH",
@@ -107,7 +86,6 @@ const deliveredNamesFor = (container: string): string[] => {
     process.exit(1);
   }
 
-  // Split at the first `=` and discard the value immediately.
   return entries
     .map((entry) => entry.slice(0, entry.indexOf("=")))
     .filter((name) => name.length > 0 && !imageProvidedNames.has(name));
@@ -132,8 +110,6 @@ for (const container of [apiContainer, workerContainer]) {
     `${container}: ${deliveredNames.length} variables (${deliveredSensitive} sensitive)`
   );
 
-  // The API server carries every production-required item except the ones
-  // listed above; the worker carries the narrower set it actually reads.
   const expected =
     container === apiContainer
       ? [...requiredInProduction].filter((name) => !notDeliveredToApi.has(name))

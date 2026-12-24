@@ -17,9 +17,7 @@ import parity from "../fixtures/factory-singular-parity.json";
 import { resetTestDatabase } from "./test-database.ts";
 import { createTestMarkRepository } from "./test-mark-repository.ts";
 
-// The fixture is Factory's tm_forms.py run over the phrases, titles, tags, searches, and word
-// marks of its tm_phrase_check and seo_tm_split_check cases, plus its rule edges. Regenerate it
-// from Factory when tm_forms.py changes; `source` names the commit it came from.
+// WARNING: this fixture is output from Factory's tm_forms.py. Regenerate it there when that file changes.
 
 const databaseUrl = process.env.TMTERMINAL_TEST_DATABASE_URL;
 if (!databaseUrl) {
@@ -39,7 +37,6 @@ beforeAll(async () => {
     ["12000003", "KITTEN NUGGETS BAKERY"],
     ["12000004", "PUPPY"],
   ] as const) {
-    // biome-ignore lint/performance/noAwaitInLoops: The repository writes one mark per call.
     await repository.replace({
       classes: [{ internationalCode: "025", statusCode: "6", statusDate: "2026-07-10" }],
       contributors: [],
@@ -101,10 +98,8 @@ test("singular keys equal Factory's numberless keys on every phrase its checks u
 test("a singular screen covers every singular form Factory requires searched", async () => {
   const uncovered: string[] = [];
   for (const { singularForms, text } of parity.texts) {
-    // biome-ignore lint/performance/noAwaitInLoops: Each phrase's span keys are one small query.
     const spanKeys = new Set(await singularKeys(candidateTextTerms(text)));
     for (const form of singularForms) {
-      // biome-ignore lint/performance/noAwaitInLoops: Each form's alternatives are one small query.
       const formKeys = await singularKeys(form);
       if (!formKeys.some((key) => spanKeys.has(key))) {
         uncovered.push(`${text}: ${form.join(" or ")}`);

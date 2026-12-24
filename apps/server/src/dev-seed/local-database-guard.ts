@@ -1,10 +1,3 @@
-/**
- * The dev seed clears and refills the trademark tables with fabricated marks.
- * Development is loopback, but a process can still be pointed at production.
- * The only structurally safe target is PostgreSQL on this machine: loopback
- * hosts only, including every hostname that could resolve off-box.
- */
-
 const loopbackHostnames = new Set(["127.0.0.1", "::1", "localhost"]);
 const ipv6Brackets = /^\[|\]$/gu;
 const leadingSlash = /^\//u;
@@ -56,8 +49,7 @@ export function describeTarget(target: SeedDatabaseTarget) {
 }
 
 function parseDatabaseUrl(databaseUrl: string): SeedDatabaseTarget {
-  // `URL.parse` rather than `new URL` in a catch: the refusal must never carry
-  // the connection string, and a parse error's message quotes its input.
+  // WARNING: a URL parse error quotes its input, which here holds the database password.
   const parsed = URL.parse(databaseUrl);
   if (!parsed) {
     throw new SeedTargetRefusedError(

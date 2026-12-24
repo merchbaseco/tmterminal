@@ -1055,7 +1055,6 @@ test("newer trademark knowledge wins and an equal-date conflict is explicit", as
   });
 
   for (const item of [older, newer, stale]) {
-    // biome-ignore lint/performance/noAwaitInLoops: Precedence is intentionally asserted in order.
     await database.begin((transaction) => applyTrademarkBatch(transaction, [item], now));
   }
   const conflictResult = await database.begin((transaction) =>

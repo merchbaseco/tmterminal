@@ -73,7 +73,7 @@ export function createTmterminalMcpServer(source: TmterminalMcpDataSource) {
     runMcpTool(() => source.trademarks.screen(input))
   );
 
-  // The SDK validates root unions but only exports root objects in tools/list.
+  // WARNING: the MCP SDK checks root unions but lists only root objects, so clients would see an empty schema (2026-10-20).
   server.server.setRequestHandler(ListToolsRequestSchema, () => ({
     tools: TMTERMINAL_MCP_TOOL_NAMES.map((name) => ({
       ...tools[name],

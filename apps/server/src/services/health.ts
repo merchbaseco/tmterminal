@@ -65,7 +65,6 @@ export async function checkLive(database: postgres.Sql): Promise<HealthReport> {
 }
 
 function degraded(failing: readonly [HealthCheckName, ...HealthCheckName[]]): HealthReport {
-  // biome-ignore assist/source/useSortedKeys: The readiness body is exact bytes, with status before failing.
   return { status: "degraded", failing };
 }
 

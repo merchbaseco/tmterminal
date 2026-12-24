@@ -2,25 +2,11 @@ import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
-/**
- * Name-only contract check across the four places a Trademark Terminal variable
- * appears: `.env.schema` (the contract), the bare `process.env.X` /
- * `import.meta.env.X` reads in the shipped source, the Compose delivery for the
- * migrate/api/worker/integration-test containers, and the build arguments
- * declared as `ARG` in the Dockerfile.
- *
- * There is no typed env module, so the source scan IS the consumer side: every
- * name the code reads must be a deliverable schema item and must actually be
- * delivered to the container that reads it. `varlock audit` cannot do this — it
- * does not see Compose or Docker at all. Nothing here resolves a value or
- * contacts 1Password; it compares names and decorators only.
- */
 const repositoryRoot = process.cwd();
 const schemaPath = join(repositoryRoot, ".env.schema");
 const composePath = join(repositoryRoot, "compose.yml");
 const dockerfilePath = join(repositoryRoot, "Dockerfile");
 
-// Injected by varlock itself rather than delivered to any consumer.
 const varlockBuiltins = new Set(["VARLOCK_ENV"]);
 
 const schemaItemPattern = /^([A-Z][A-Z0-9_]*)=/u;
@@ -29,21 +15,14 @@ const composeEntryPattern = /^\s*(?:-\s*([A-Z][A-Z0-9_]*)(?:[:=]|\s*$)|([A-Z][A-
 const dockerfileArgPattern = /^ARG\s+([A-Z][A-Z0-9_]*)/gmu;
 const nonSpacePattern = /\S/u;
 
-// Literal names the platform itself requires. Compose delivers them to the
-// database and runtime containers, never sourced from a schema item of the same
-// name, so they are exempt from both directions of the check.
 const platformLiteralNames = new Set([
   "POSTGRES_DB",
   "POSTGRES_PASSWORD",
   "POSTGRES_USER",
-  // The container's own lifecycle signal. VARLOCK_ENV is a varlock builtin and
-  // is never delivered, so in-container branching reads this instead.
   "NODE_ENV",
 ]);
 
-// Read on end users' machines by @tmterminal/cli (still installed from its last
-// npm release), or provided by the runtime/bundler for its own purposes. Out of
-// the schema by design: renaming one would break the CLI contract or the tooling.
+// WARNING: already-installed `tt` releases read these names on users' machines.
 const outOfContractNames = new Set([
   "MERCHBASE_API_KEY",
   "TMTERMINAL_BASE_URL",
@@ -53,8 +32,6 @@ const outOfContractNames = new Set([
   "PATH",
 ]);
 
-// Schema items that deliberately never reach a container, with the reason.
-// Anything not listed here that container code reads must be delivered.
 const notDeliveredNames = new Map([
   [
     "TMTERMINAL_API_PORT",
@@ -116,7 +93,6 @@ const readSchemaItems = (): SchemaItem[] => {
       });
     }
 
-    // A blank line (or the item itself) breaks decorator association.
     decorators = [];
   }
 
@@ -141,13 +117,10 @@ const grepSource = (args: string[], paths: string[] = sourceScanArgs): string =>
   try {
     return execFileSync("grep", [...args, ...paths], { cwd: repositoryRoot, encoding: "utf8" });
   } catch {
-    // grep exits 1 when nothing matches.
     return "";
   }
 };
 
-// Direct `process.env.X` / `import.meta.env.X` reads. Used to catch code
-// reading a name the schema does not declare.
 const readExplicitSourceNames = (): Set<string> => {
   const output = grepSource(["-rhoE", "(process|import\\.meta)\\.env\\.[A-Z][A-Z0-9_]*"]);
   const names = new Set<string>();
@@ -162,10 +135,6 @@ const readExplicitSourceNames = (): Set<string> => {
 
 const isMentionedInSource = (name: string): boolean => grepSource(["-rlF", name]).trim().length > 0;
 
-// Same question across every venue that legitimately consumes a name: the test
-// suites, Compose, the Dockerfile, the shell scripts, the agent environments,
-// and CI. A variable interpolated by compose.yml or exported by a deploy script
-// has a real consumer even though no TypeScript file mentions it.
 const consumerPaths = [
   "apps",
   "packages",
@@ -194,9 +163,6 @@ const isMentionedAnywhere = (name: string): boolean =>
     consumerPaths
   ).trim().length > 0;
 
-// Compose is indentation-structured, so a block ends at the first line indented
-// no deeper than its header. Every matching block is read, because
-// `environment:` appears once per service.
 const readComposeBlocks = (blockHeader: string, headerIndent: number) => {
   const lines = readFileSync(composePath, "utf8").split("\n");
   const names: string[] = [];
@@ -229,9 +195,6 @@ const readComposeBlocks = (blockHeader: string, headerIndent: number) => {
   return names;
 };
 
-// Names one schema item references inside another item's value expression
-// (`${NAME}` / `$NAME`). Composing TMTERMINAL_DATABASE_URL out of its parts
-// makes those parts consumed, even though no file outside the schema names them.
 const readSchemaReferencedNames = (): Set<string> => {
   const contents = readFileSync(schemaPath, "utf8");
   const names = new Set<string>();
@@ -260,16 +223,12 @@ const schemaReferencedNames = readSchemaReferencedNames();
 
 const issues: string[] = [];
 
-// 1. Sensitivity must be stated, not inherited. The schema defaults to
-//    sensitive, so an unmarked item is safe but ambiguous to readers.
 for (const item of schemaItems) {
   if (!item.hasExplicitSensitivity) {
     issues.push(`${item.name} does not declare @sensitive or @public in .env.schema.`);
   }
 }
 
-// 2. A VITE_ value is inlined into a public browser bundle at build time.
-//    Marking one sensitive means a secret is about to ship to every visitor.
 for (const item of schemaItems) {
   if (item.name.startsWith("VITE_") && item.isSensitive) {
     issues.push(
@@ -278,8 +237,6 @@ for (const item of schemaItems) {
   }
 }
 
-// 3. Everything the shipped source reads must be a deliverable schema item, and
-//    must actually be delivered unless it is listed as deliberately undelivered.
 for (const name of sorted(explicitSourceNames)) {
   if (outOfContractNames.has(name) || name.startsWith("VITE_")) {
     continue;
@@ -294,7 +251,6 @@ for (const name of sorted(explicitSourceNames)) {
   }
 }
 
-// 4. Compose must not deliver names nothing reads, or names outside the schema.
 for (const name of sorted(composeEnvNames)) {
   if (platformLiteralNames.has(name)) {
     continue;
@@ -309,7 +265,6 @@ for (const name of sorted(composeEnvNames)) {
   }
 }
 
-// 4b. Every deliverable schema item should have a consumer somewhere.
 for (const item of schemaItems) {
   if (item.isInternal || varlockBuiltins.has(item.name) || !deliverableNames.has(item.name)) {
     continue;
@@ -325,8 +280,7 @@ for (const item of schemaItems) {
   }
 }
 
-// 5. Build arguments must be declared on both sides. Docker silently drops a
-//    build argument the Dockerfile never declares.
+// WARNING: Docker silently ignores a build argument the Dockerfile doesn't declare.
 for (const name of sorted(composeBuildArgNames)) {
   if (!dockerfileArgNames.has(name)) {
     issues.push(

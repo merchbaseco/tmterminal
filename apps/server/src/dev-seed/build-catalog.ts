@@ -14,18 +14,6 @@ import {
   unknownStatusCodes,
 } from "./vocabulary.ts";
 
-/**
- * Builds the trademark catalog: one mark row and one recency row per serial,
- * with `build-mark-detail.ts` filling in each mark's children.
- *
- * Two shapes matter more than volume. Word marks crowd deliberately — several
- * serials share one word mark and many share a token — because that is what
- * makes Multi, Split, Wildcard, and screening return interesting counts
- * instead of one row each. And activity concentrates in the last seven days,
- * so the Source Status chart and the newest-activity sort describe a current
- * week rather than a flat history.
- */
-
 const dailyProduct = "TRTDXFAP";
 const recentActivityShare = 0.6;
 const recentActivityDays = 7;
@@ -75,8 +63,6 @@ export function buildCatalog(input: {
     addMark({
       ...input,
       catalog,
-      // Every showcase mark is live, because screening and the live-match
-      // counts the docs promise only ever return live marks.
       forceLive: index < soloMarks.length * soloRepeatMin,
       registrationNumber: registrationNumbers[index] ?? null,
       serialNumber,
@@ -152,16 +138,6 @@ function addMark(input: {
   addStatusEvents({ catalog, filingDate, random, serialNumber, source, transactionDate });
 }
 
-/**
- * A mark's transaction date is the day of the file that carried it, never an
- * independent draw. That keeps the mark detail page's source contributor
- * pointing at a real artifact in the Source Status list, and it makes the
- * activity chart show bars only on days a file was actually applied — which is
- * what real ingestion looks like.
- *
- * Recent days are far likelier than old ones, so the catalog's activity piles
- * up in the current week.
- */
 function pickSourceFile(input: { files: SeedSourceFile[]; random: SeededRandom }) {
   const { random } = input;
   const baseline = input.files.find((file) => file.applied && file.product !== dailyProduct);
@@ -170,7 +146,6 @@ function pickSourceFile(input: { files: SeedSourceFile[]; random: SeededRandom }
     return baseline;
   }
 
-  // Newest first, then a front-biased draw so the last week dominates.
   const dailies = input.files
     .filter((file) => file.applied && file.product === dailyProduct)
     .sort((left, right) => right.day.localeCompare(left.day));
@@ -181,8 +156,6 @@ function pickSourceFile(input: { files: SeedSourceFile[]; random: SeededRandom }
     return baseline;
   }
 
-  // "Recent" is a calendar window, not a file count: days without an applied
-  // file must not push the week's activity back into last month.
   const [newest] = dailies;
   if (!newest) {
     throw new Error("The dev seed has no applied daily source file.");
@@ -215,11 +188,6 @@ function pickStatusCode(random: SeededRandom, forceLive: boolean) {
   return roll < deadShare ? random.pick(deadStatusCodes) : random.pick(unknownStatusCodes);
 }
 
-/**
- * Word marks crowd on purpose. Each single-token showcase mark gets several
- * serials, so exact-match counts are plural; the rest combine the same tokens,
- * so partial and Split searches find neighbours rather than one lonely row.
- */
 function buildWordMarks(markCount: number, random: SeededRandom) {
   const wordMarks: string[] = [];
 
@@ -251,7 +219,6 @@ function buildCombinedWordMark(random: SeededRandom) {
   return `${random.pick(soloMarks)} ${random.pick(toneWords)}`;
 }
 
-/** Eight-digit serials in the current 98/99 series, unique across the run. */
 function buildSerialNumbers(markCount: number, random: SeededRandom) {
   const serials = new Set<string>();
   while (serials.size < markCount) {
@@ -260,7 +227,6 @@ function buildSerialNumbers(markCount: number, random: SeededRandom) {
   return [...serials].sort();
 }
 
-/** Seven-digit registration numbers; the column is uniquely indexed. */
 function buildRegistrationNumbers(markCount: number, random: SeededRandom) {
   const numbers = new Set<string>();
   while (numbers.size < markCount) {

@@ -13,7 +13,6 @@ export const defaultCheckOptions = {
   type: "all",
 } as const satisfies CheckOptionValues;
 
-// The options a submitted check ran with, which back navigation and drill-downs reuse.
 export function submittedCheckOptions(
   input: Partial<CheckOptionValues> | undefined,
   current: CheckOptionValues
@@ -26,8 +25,6 @@ export function submittedCheckOptions(
     : current;
 }
 
-// Check Text and Bulk Check expose the screening inputs beside `text` and `queries`: Singular
-// (on, like the API) and Type. Search keeps Singular in its Match group, off unless asked.
 export function CheckOptions({
   onChange,
   value,
@@ -50,7 +47,6 @@ export function CheckOptions({
       aria-label="Check options"
       className="border-border grid grid-cols-[minmax(0,1fr)_var(--search-side-column)] border border-t-0 max-[48rem]:grid-cols-1 [&_[name=type]]:border-r-0 max-[48rem]:[&_[name=type]]:border-b-0 min-[48rem]:[&_[name=type]]:border-l"
     >
-      {/* biome-ignore lint/a11y/useSemanticElements: Matches the Search Match group, which a fieldset legend would push off its baseline. */}
       <div
         aria-labelledby={labelId}
         className="max-[48rem]:border-border [&_input]:accent-primary grid min-h-16 min-w-0 grid-cols-[auto_minmax(0,1fr)] content-center items-center gap-x-4 gap-y-1 px-4 py-3 max-[48rem]:border-b"

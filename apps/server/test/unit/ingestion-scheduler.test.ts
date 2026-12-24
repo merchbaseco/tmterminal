@@ -112,8 +112,6 @@ test("reports a failure, keeps the loop running, and stays unready until a retry
   expect(errors).toEqual([failure]);
   expect(timers.scheduled.map(({ delay }) => delay)).toEqual([10_000]);
 
-  // A transient failure must not settle readiness: one bad first attempt used
-  // to wedge the worker unhealthy forever.
   let settled = false;
   scheduler.waitForFirstReconciliation().then(() => {
     settled = true;
@@ -121,7 +119,6 @@ test("reports a failure, keeps the loop running, and stays unready until a retry
   await flushPromises();
   expect(settled).toBe(false);
 
-  // The retry the scheduler already queued succeeds, and readiness follows it.
   timers.scheduled[0]?.callback();
   await flushPromises();
   expect(await scheduler.waitForFirstReconciliation()).toEqual({ ok: true });

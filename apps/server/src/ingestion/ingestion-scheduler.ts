@@ -7,9 +7,6 @@ export function createIngestionScheduler(options: {
   let activeReconciliation: Promise<void> | undefined;
   let nextTimer: Timer | undefined;
   let started = false;
-  // Resolves on the first SUCCESSFUL reconciliation, not the first attempt. A
-  // failure leaves it pending so a later retry can still settle it: readiness
-  // must not be wedged forever by one transient upstream error at startup.
   let resolveFirstReconciliation!: (outcome: { ok: true }) => void;
   const firstReconciliation = new Promise<{ ok: true }>((resolve) => {
     resolveFirstReconciliation = resolve;

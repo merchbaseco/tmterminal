@@ -27,8 +27,6 @@ function matchQuery(input: SearchInput) {
     };
   }
 
-  // Multi compares punctuation-folded keys; Wildcard keeps punctuation literal around `*`.
-  // Singular Multi compares singular keys and still keeps every literal partial match.
   const wildcard = input.mode === "wildcard";
   const column = wildcard ? "m.word_mark_normalized" : "m.word_mark_folded";
   const key = matchKeySql(column, singular);

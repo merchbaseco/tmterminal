@@ -32,8 +32,6 @@ export function bulkCheck(database: postgres.Sql, input: BulkCheckInput): Promis
   });
 }
 
-// A singular Bulk Check keeps every literal match: a mark containing the folded query, or whose
-// singular key contains the query's.
 export function buildBulkCheckQuery(input: BulkCheckInput) {
   const typePredicate = input.type === "all" ? "" : `and ${markTypeSql} = $2`;
   const values =

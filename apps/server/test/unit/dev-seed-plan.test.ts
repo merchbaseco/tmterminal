@@ -6,14 +6,6 @@ import { buildDevSeedPlan, defaultSeedOptions } from "../../src/dev-seed/plan.ts
 import type { DevSeedOptions, DevSeedPlan, SeedRow } from "../../src/dev-seed/types.ts";
 import { markStatusForCode } from "../../src/search/status-policy.ts";
 
-/**
- * The coverage contract. The seed exists so a developer can open search, mark
- * detail, screening, and Source Status without hand-building rows, and these
- * assertions are that promise rather than incidental shape checks. A surface
- * that stops being covered should fail here, in the fast lane, rather than as
- * an empty page in a cloud session.
- */
-
 const now = new Date("2026-08-25T19:30:00.000Z");
 
 function buildPlan(overrides: Partial<DevSeedOptions> = {}) {
@@ -52,7 +44,6 @@ describe("buildDevSeedPlan", () => {
 
     expect(marks.length).toBe(defaultSeedOptions.markCount);
 
-    // Every search filter has both sides to filter between.
     const statuses = new Set(marks.map((row) => markStatusForCode(String(row.status_code))));
     expect(statuses).toEqual(new Set(["live", "dead", "unknown"]));
 
@@ -62,7 +53,6 @@ describe("buildDevSeedPlan", () => {
     expect(marks.some((row) => row.registration_number !== null)).toBe(true);
     expect(marks.some((row) => row.registration_number === null)).toBe(true);
 
-    // Crowded word families, so exact and partial counts differ.
     const byWordMark = new Map<string, number>();
     for (const mark of marks) {
       const wordMark = String(mark.word_mark);
@@ -86,7 +76,6 @@ describe("buildDevSeedPlan", () => {
         `${wordMark} has no live exact match`
       ).toBe(true);
 
-      // Screening and partial search need neighbours, not just the solo mark.
       expect(
         marks.some((row) => row.word_mark !== wordMark && String(row.word_mark).includes(wordMark)),
         `${wordMark} has no partial neighbour`
@@ -119,8 +108,6 @@ describe("buildDevSeedPlan", () => {
       .map((row) => String(row.source_transaction_date))
       .sort((left, right) => left.localeCompare(right));
 
-    // The newest activity is the newest applied source file, so Latest
-    // Processed and the newest-activity sort agree.
     expect(days.at(-1)).toBe(plan.latestProcessedDate);
 
     const weekStart = new Date(plan.latestProcessedDate);
@@ -128,11 +115,9 @@ describe("buildDevSeedPlan", () => {
     const thisWeek = days.filter((day) => day >= weekStart.toISOString().slice(0, 10));
     expect(thisWeek.length / marks.length).toBeGreaterThan(0.45);
 
-    // Latest Processed reads like this week, not like a stalled feed.
     const staleDays = (now.getTime() - new Date(plan.latestProcessedDate).getTime()) / 86_400_000;
     expect(staleDays).toBeLessThan(4);
 
-    // New applications land in the chart's window too.
     const chartStart = new Date(plan.latestProcessedDate);
     chartStart.setUTCDate(chartStart.getUTCDate() - 29);
     expect(
@@ -155,7 +140,6 @@ describe("buildDevSeedPlan", () => {
     const dispositions = new Set(artifacts.map((row) => row.processing_disposition));
     expect(dispositions).toEqual(new Set(["required", "deferred", "covered"]));
 
-    // Needs Attention and the pending queue both have something in them.
     const attention = artifacts.filter(
       (row) =>
         row.processing_disposition === "required" &&
@@ -172,21 +156,15 @@ describe("buildDevSeedPlan", () => {
     );
     expect(pending.length).toBeGreaterThan(1);
 
-    // Retained and cleaned-up storage both appear in the artifact list.
     expect(artifacts.some((row) => row.object_key !== null)).toBe(true);
     expect(
       artifacts.some((row) => row.object_key === null && row.application_state === "complete")
     ).toBe(true);
 
-    // More than one page of artifacts, so pagination is exercised.
     expect(artifacts.length).toBeGreaterThan(25);
   });
 
   test("never plans an artifact the ingestion worker would act on", () => {
-    // This product calls the live USPTO Open Data Portal. A seeded row that
-    // matches one of the worker's reservation predicates would turn `bun run
-    // db:seed:dev` into an outbound request, or into a read of artifact bytes
-    // that were never downloaded. None may exist, at any seed.
     for (const seed of ["tmterminal-dev", "friday", "operator", "empty-week"]) {
       for (const row of rowsFor(buildPlan({ seed }), "source_artifact")) {
         expect(
@@ -218,8 +196,6 @@ describe("buildDevSeedPlan", () => {
     expect(worker?.id).toBe("uspto");
     expect(worker?.current_error).toBeNull();
     expect(worker?.last_heartbeat_at).toBe(now.toISOString());
-    // Discovery is due once a day, so a worker attached to a freshly seeded
-    // database has nothing to discover.
     expect(
       String(worker?.last_discovery_at) > new Date(now.getTime() - 86_400_000).toISOString()
     ).toBe(true);
@@ -241,8 +217,6 @@ describe("buildDevSeedPlan", () => {
     expect(account?.search_preferences).toMatchObject({ defaultStatus: "live", pageSize: 50 });
   });
 
-  // The account has to belong to whoever the development sign-in authenticates
-  // as, or a cloud session opens signed in to an account that owns none of this.
   test("gives the seeded data to the shared Dev Sign-In user", () => {
     expect(defaultSeedOptions.merchbaseUserId).toBe(DEV_SIGN_IN_MERCHBASE_USER_ID);
     expect(buildPlan().merchbaseUserId).toBe(DEV_SIGN_IN_MERCHBASE_USER_ID);
@@ -270,7 +244,6 @@ describe("buildDevSeedPlan", () => {
     const plan = buildPlan({ dayCount: 14, markCount: 40 });
 
     expect(rowsFor(plan, "mark").length).toBe(40);
-    // One artifact per day of the window, plus the annual baseline.
     expect(rowsFor(plan, "source_artifact").length).toBe(15);
   });
 });

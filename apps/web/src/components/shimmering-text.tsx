@@ -6,22 +6,9 @@ import { type ComponentProps, useCallback } from "react";
 import { cn } from "@/lib/utils";
 
 export type ShimmeringTextProps = Omit<ComponentProps<typeof motion.span>, "children"> & {
-  /** The text to render with the shimmering effect. */
   text: string;
-  /**
-   * Duration in seconds for one shimmer cycle.
-   * @defaultValue 1
-   */
   duration?: number;
-  /**
-   * Pause the shimmer (e.g. when the hero leaves the viewport).
-   * @defaultValue false
-   */
   paused?: boolean;
-  /**
-   * Legacy alias for `paused`.
-   * @defaultValue false
-   */
   isStopped?: boolean;
 };
 
@@ -75,7 +62,6 @@ export function ShimmeringText({
           aria-hidden
           className="inline-block leading-none whitespace-pre"
           initial="stopped"
-          // biome-ignore lint/suspicious/noArrayIndexKey: static label text, order never changes
           key={index}
           variants={createCharVariants(index)}
         >

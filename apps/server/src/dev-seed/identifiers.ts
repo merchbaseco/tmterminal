@@ -1,7 +1,5 @@
 import type { SeededRandom } from "./random.ts";
 
-/** Synthetic identifiers shaped like the real ones, drawn from the seeded RNG. */
-
 const hexAlphabet = "0123456789abcdef";
 const uuidVariants = "89ab";
 
@@ -13,7 +11,6 @@ export function buildHexToken(random: SeededRandom, length: number) {
   return token;
 }
 
-/** A version-4-shaped UUID, so seeded rows are indistinguishable from real ones. */
 export function buildUuid(random: SeededRandom) {
   const digits = buildHexToken(random, 32).split("");
   digits[12] = "4";

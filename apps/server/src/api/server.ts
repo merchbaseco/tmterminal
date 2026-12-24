@@ -32,10 +32,9 @@ function sendHealth(reply: FastifyReply, report: HealthReport) {
   reply.header("Cache-Control", "no-store");
   switch (report.status) {
     case "ok":
-      // biome-ignore assist/source/useSortedKeys: The health body is exact bytes, with status before revision.
+      // WARNING: deployment-smoke compares this body byte for byte, so key order matters.
       return { status: "ok", revision: buildRevision };
     case "degraded":
-      // biome-ignore assist/source/useSortedKeys: The health body is exact bytes, with status before failing and revision last.
       return reply.code(503).send({
         status: "degraded",
         failing: report.failing,

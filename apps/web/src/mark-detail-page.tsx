@@ -423,7 +423,6 @@ function StatusHistorySection({ statusEvents }: { statusEvents: MarkDetail["stat
               aria-controls="status-history-list"
               aria-expanded={historyOpen}
               className="pill-button mt-4 w-full"
-              // biome-ignore lint/performance/noJsxPropsBind: The disclosure owns this section's local boolean.
               onClick={() => setHistoryOpen((open) => !open)}
               variant="outline"
             >

@@ -8,7 +8,6 @@ import type {
   ScreenTextsResult,
 } from "./contracts.ts";
 
-// Screening is text matching without source positions: each matching trademark once per text.
 export async function screenTexts(
   marks: Pick<MarksService, "match">,
   input: ScreenTextInput | MatchTextsInput

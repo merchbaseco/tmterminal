@@ -1,6 +1,5 @@
 const unicodeWordTokens = /[\p{Letter}\p{Mark}\p{Number}]+/gu;
 
-// Terms are source slices, not re-joined tokens, so "it's" stays "it's" for the folded match key.
 export function splitSearchTerms(query: string) {
   const normalized = query.normalize("NFKC");
   const tokens = Array.from(normalized.matchAll(unicodeWordTokens), (match) => ({

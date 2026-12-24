@@ -12,13 +12,6 @@ import {
 import { writeDevSeedPlan } from "../../src/dev-seed/write-plan.ts";
 import { resetTestDatabase } from "./test-database.ts";
 
-/**
- * The seed's contract against a real database: it takes over the account row a
- * pre-cutover seed left behind, a re-run refreshes the week instead of stacking
- * a second one on top of it, and it leaves a developer's own account alone
- * while making it an operator.
- */
-
 const databaseUrl = process.env.TMTERMINAL_TEST_DATABASE_URL;
 if (!databaseUrl) {
   throw new Error("TEST_DATABASE_URL is required for PostgreSQL integration tests");
@@ -59,10 +52,6 @@ afterAll(async () => {
 });
 
 test("takes over the account row a pre-cutover seed left behind", async () => {
-  // The field failure: before the Dev Sign-In cutover the seed wrote this same
-  // deterministic account id under `mbu_dev_seed`, and the old seed granted it
-  // the operator role too. Clearing by owner alone skips that row, so the
-  // insert below used to fail on `account_pkey`.
   const plan = buildDevSeedPlan(options);
   await database`
     insert into account (id, merchbase_user_id, name, search_preferences)
@@ -73,8 +62,6 @@ test("takes over the account row a pre-cutover seed left behind", async () => {
 
   await writeDevSeedPlan(database, plan);
 
-  // Ownership converged: one row at that id, now the Dev Sign-In user's, and
-  // nothing left behind under the retired fixture owner.
   const owners = await database<Array<{ merchbaseUserId: string; name: string }>>`
     select merchbase_user_id as "merchbaseUserId", name from account where id = ${plan.accountId}
   `;
@@ -88,7 +75,6 @@ test("takes over the account row a pre-cutover seed left behind", async () => {
   `;
   expect(stragglers?.count).toBe(0);
 
-  // The developer's own account is not collateral: it was never in range.
   const [developer] = await database<[{ count: number }]>`
     select count(*)::int as count from account where id = ${developerAccountId}
   `;
@@ -102,8 +88,6 @@ test("a re-run refreshes the dataset instead of duplicating it", async () => {
   expect(first.mark).toBe(options.markCount);
   expect(first.artifact).toBeGreaterThan(0);
 
-  // A second run against a database the seed already filled is the case that
-  // matters: every cloud boot re-seeds a cluster that survived the last one.
   await writeDevSeedPlan(database, buildDevSeedPlan({ ...options, now: new Date() }));
 
   expect(await countRows()).toEqual(first);
@@ -120,8 +104,6 @@ test("keeps a developer's own account and makes every account an operator", asyn
     defaultSeedOptions.merchbaseUserId,
     developerUserId,
   ]);
-  // The developer's saved preferences survived; only the seed's own account is
-  // rewritten.
   expect(accounts.find((row) => row.merchbaseUserId === developerUserId)?.pageSize).toBe(
     defaultSearchPreferences.pageSize
   );
@@ -136,8 +118,6 @@ test("keeps a developer's own account and makes every account an operator", asyn
 });
 
 test("leaves no artifact a running ingestion worker would reserve", async () => {
-  // The seed must never become an outbound USPTO request. This is the same
-  // promise the plan test makes, asserted against what actually landed.
   const [reservable] = await database<[{ count: number }]>`
     select count(*)::int as count from source_artifact
     where (processing_disposition = 'required' and download_state = 'pending')

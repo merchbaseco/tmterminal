@@ -129,7 +129,6 @@ export function createTmterminalClient({
       get: (input) => call(() => client.marks.get.query(input)),
       list: (input = {}) => call(() => client.marks.list.query(input)),
       match: (input) => call(() => client.marks.match.query(input)),
-      // The server answers one text with trademarks and named texts with texts.
       screen: ((input: TrademarkScreenInput) =>
         call(() => client.marks.screen.query(input))) as TmterminalClient["trademarks"]["screen"],
       search: (input) => call(() => client.marks.search.query(input)),

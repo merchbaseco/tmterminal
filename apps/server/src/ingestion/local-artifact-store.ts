@@ -47,7 +47,6 @@ export function createLocalArtifactStore(
     for (const prefix of prefixes
       .filter((entry) => entry.isDirectory() && objectKeyPrefixPattern.test(entry.name))
       .sort((left, right) => left.name.localeCompare(right.name))) {
-      // biome-ignore lint/performance/noAwaitInLoops: Finalized object metadata is enumerated one hash directory at a time.
       const objects = await readdir(join(hashRoot, prefix.name), { withFileTypes: true });
       for (const object of objects
         .filter((entry) => entry.isFile())
@@ -105,7 +104,6 @@ export function createLocalArtifactStore(
         continue;
       }
       const path = join(root, name);
-      // biome-ignore lint/performance/noAwaitInLoops: Startup scratch cleanup intentionally bounds one file operation at a time.
       const details = await stat(path).catch((error: NodeJS.ErrnoException) => {
         if (error.code === "ENOENT") {
           return null;
@@ -122,7 +120,6 @@ export function createLocalArtifactStore(
     }
   }
 
-  // biome-ignore assist/source/useSortedKeys: Store operations follow the write lifecycle before read inspection.
   return {
     async put(body, expectedBytes, reservationKey) {
       const { objectKey, temporaryPath } = reservationPaths(root, reservationKey);
@@ -133,9 +130,7 @@ export function createLocalArtifactStore(
       let bytes = 0;
 
       try {
-        // biome-ignore lint/suspicious/noUnnecessaryConditions: Stream completion terminates the reader loop.
         while (true) {
-          // biome-ignore lint/performance/noAwaitInLoops: Artifact bytes must be hashed and written in source order.
           const { done, value } = await reader.read();
           if (done) {
             break;
@@ -151,7 +146,6 @@ export function createLocalArtifactStore(
           hash.update(value);
           let written = 0;
           while (written < value.byteLength) {
-            // biome-ignore lint/performance/noAwaitInLoops: Partial file writes advance one ordered chunk.
             const result = await file.write(value, written, value.byteLength - written);
             written += result.bytesWritten;
           }

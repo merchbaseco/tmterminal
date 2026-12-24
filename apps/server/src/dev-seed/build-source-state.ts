@@ -3,27 +3,6 @@ import type { SeededRandom } from "./random.ts";
 import { dayLabel, shiftDays, shiftMinutes } from "./time-offsets.ts";
 import type { SeedRow, SeedSourceFile } from "./types.ts";
 
-/**
- * Builds the Source Status surface: one USPTO source file per day of the
- * window, an annual baseline behind them, and the worker's own row.
- *
- * Every artifact here is deliberately un-reservable by a running ingestion
- * worker. The worker claims work with three predicates, and the seed avoids
- * all three, so a seeded database can never turn into an outbound USPTO
- * request or a read of artifact bytes that were never downloaded:
- *
- *   download    `processing_disposition = 'required' and download_state = 'pending'`
- *   application `download_state = 'downloaded' and object_key is not null
- *                and sha256 is not null and application_state in ('pending','applying')`
- *   recovery    `download_state = 'downloading' and object_key is null`
- *
- * So: nothing is ever left `downloading`; a `pending` download is always
- * `deferred`; and anything still awaiting application carries a null
- * `object_key`. `last_discovery_at` is seeded fresh for the same reason —
- * discovery is due only once a day, so a worker attached to a freshly seeded
- * database has nothing to do.
- */
-
 const dailyProduct = "TRTDXFAP";
 const annualProduct = "TRTYRAP";
 const annualBaselineAgeDays = 204;
@@ -44,7 +23,6 @@ interface DailyShape {
 export interface SourceState {
   artifacts: SeedRow[];
   dataState: SeedRow[];
-  /** Applied files, for attributing marks to the artifact that carried them. */
   files: SeedSourceFile[];
   latestProcessedDate: string;
   workerStatus: SeedRow[];
@@ -63,8 +41,6 @@ export function buildSourceState(input: {
   artifacts.push(annual.row);
   files.push(annual.file);
 
-  // Day offsets run oldest first so the newest file is the one the tail
-  // states land on, exactly as a real catch-up sweep would leave them.
   for (let offset = input.dayCount; offset >= 1; offset -= 1) {
     const daily = buildDailyArtifact({ dayOffset: offset, now, random });
     artifacts.push(daily.row);
@@ -97,17 +73,9 @@ export function buildSourceState(input: {
   };
 }
 
-/**
- * Most days applied cleanly; a few did not. The unapplied ones are scattered
- * through the window rather than stacked on the newest days, so Source Status
- * shows a pending queue, a blocked download, and a file needing attention
- * while Latest Processed still reads like this week.
- */
 function dailyShape(dayOffset: number): DailyShape {
   switch (dayOffset) {
     case 1:
-      // The newest file, mid-apply. `object_key` stays null, so the worker's
-      // application reservation skips it while it still counts as pending work.
       return { applied: false, kind: "applying" } as const;
     case 3:
       return { applied: false, kind: "awaiting-application" } as const;
@@ -116,7 +84,6 @@ function dailyShape(dayOffset: number): DailyShape {
     case 8:
       return { applied: false, kind: "needs-attention" } as const;
     case 11:
-      // Deferred, so it is not a download the worker would ever reserve.
       return { applied: false, kind: "deferred" } as const;
     default:
       return { applied: true, kind: "complete" } as const;
@@ -225,7 +192,6 @@ function applyShape(input: {
         ...downloaded,
         application_state: "needs_attention",
         current_error: "Trademark record 98261145 is missing a case-file header",
-        // Bytes stay retained so Source Status has a repairable file to show.
         object_key: `uspto/${String(base.filename)}`,
         parser_version: parserVersion,
         physical_record_count: physicalRecordCount,
@@ -266,7 +232,6 @@ function buildAnnualBaseline(input: { now: Date; random: SeededRandom }) {
       object_key: null,
       parser_version: parserVersion,
       physical_record_count: physicalRecordCount,
-      // The dailies since have superseded it, which is what `covered` means.
       processing_disposition: "covered",
       product: annualProduct,
       projected_mark_count: appliedRecordCount,
@@ -279,12 +244,6 @@ function buildAnnualBaseline(input: { now: Date; random: SeededRandom }) {
   };
 }
 
-/**
- * A fresh heartbeat and a fresh discovery stamp. The heartbeat ages out after
- * five minutes and Source Status then reports the worker as failed — which is
- * the truth about a database with no worker attached, and what a re-seed
- * clears.
- */
 function buildWorkerStatus(input: { artifacts: SeedRow[]; now: Date }): SeedRow {
   const applying = input.artifacts.find((artifact) => artifact.application_state === "applying");
 

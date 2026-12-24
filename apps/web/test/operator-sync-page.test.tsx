@@ -42,15 +42,11 @@ class TestIntersectionObserver implements IntersectionObserver {
       intersectionCallback = undefined;
     }
   }
-  observe() {
-    // Intersection delivery is driven explicitly by each test.
-  }
+  observe() {}
   takeRecords() {
     return [];
   }
-  unobserve() {
-    // Intersection delivery is driven explicitly by each test.
-  }
+  unobserve() {}
 }
 
 globalThis.IntersectionObserver = TestIntersectionObserver;

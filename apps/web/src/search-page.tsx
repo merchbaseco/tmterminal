@@ -151,7 +151,6 @@ function requestFor(state: SearchState, pageSize: SearchPreferences["pageSize"])
     status: state.status,
     type: state.type,
   };
-  // Match is Multi's alone, and Wildcard matches the pattern literally, without singulars.
   if (state.mode === "multi") {
     return { ...common, match: matchFor(state), mode: "multi", singular: state.singular };
   }
@@ -184,7 +183,6 @@ function searchErrorMessage(
   return "Search could not be loaded.";
 }
 
-// biome-ignore lint/complexity/noExcessiveCognitiveComplexity: Search query, restoration, and navigation state deliberately share one owner.
 export function SearchPage({
   api,
   onNavigate,
@@ -426,7 +424,6 @@ export function SearchPage({
           name="query"
           onNavigate={onNavigate}
           onStartOver={state.query ? startOver : undefined}
-          // biome-ignore lint/performance/noJsxPropsBind: The local submit handler reads URL-owned search state.
           onSubmit={submit}
           onValueChange={setDraftQuery}
           placeholder={modePlaceholders[state.mode]}
@@ -439,7 +436,6 @@ export function SearchPage({
             aria-controls="search-options"
             aria-expanded={filtersOpen}
             className="pill-button mb-3 hidden w-full max-[48rem]:inline-flex"
-            // biome-ignore lint/performance/noJsxPropsBind: This mobile disclosure owns one local boolean.
             onClick={() => setFiltersOpen((open) => !open)}
             variant="outline"
           >
@@ -467,12 +463,10 @@ export function SearchPage({
             <SearchOptionSelect
               label="Mode"
               name="mode"
-              // biome-ignore lint/performance/noJsxPropsBind: Search option handlers are local leaf callbacks.
               onValueChange={(mode) => updateState({ mode })}
               options={modeOptions}
               value={state.mode}
             />
-            {/* biome-ignore lint/a11y/useSemanticElements: A native fieldset legend sits off-grid and breaks the shared filter baseline. */}
             <div
               aria-labelledby="search-match-label"
               className="border-border [&_input]:accent-primary flex min-h-16 min-w-0 flex-wrap content-center items-center gap-x-4 gap-y-1 border-0 border-r px-4 py-3 max-[48rem]:col-span-full max-[48rem]:border-r-0 max-[48rem]:border-b [&_label]:flex [&_label]:items-center [&_label]:gap-2 [&_label]:text-base [&_label]:font-semibold"
@@ -491,7 +485,6 @@ export function SearchPage({
                       checked={state.exact}
                       disabled={state.exact && !state.partial}
                       name="exact"
-                      // biome-ignore lint/performance/noJsxPropsBind: Search option handlers are local leaf callbacks.
                       onChange={(event) => updateState({ exact: event.target.checked })}
                       type="checkbox"
                     />
@@ -502,7 +495,6 @@ export function SearchPage({
                       checked={state.partial}
                       disabled={state.partial && !state.exact}
                       name="partial"
-                      // biome-ignore lint/performance/noJsxPropsBind: Search option handlers are local leaf callbacks.
                       onChange={(event) => updateState({ partial: event.target.checked })}
                       type="checkbox"
                     />
@@ -519,7 +511,6 @@ export function SearchPage({
                   <input
                     checked={state.singular}
                     name="singular"
-                    // biome-ignore lint/performance/noJsxPropsBind: Search option handlers are local leaf callbacks.
                     onChange={(event) => updateState({ singular: event.target.checked })}
                     type="checkbox"
                   />
@@ -530,7 +521,6 @@ export function SearchPage({
             <SearchOptionSelect
               label="Status"
               name="status"
-              // biome-ignore lint/performance/noJsxPropsBind: Search option handlers are local leaf callbacks.
               onValueChange={(status) => updateState({ status })}
               options={statusOptions}
               value={state.status}
@@ -538,7 +528,6 @@ export function SearchPage({
             <SearchOptionSelect
               label="Type"
               name="type"
-              // biome-ignore lint/performance/noJsxPropsBind: Search option handlers are local leaf callbacks.
               onValueChange={(type) => updateState({ type })}
               options={markTypeOptions}
               value={state.type}
@@ -546,7 +535,6 @@ export function SearchPage({
             <SearchOptionSelect
               label="Registered"
               name="registered"
-              // biome-ignore lint/performance/noJsxPropsBind: Search option handlers are local leaf callbacks.
               onValueChange={(registered) => updateState({ registered })}
               options={registeredOptions}
               value={state.registered}
@@ -555,7 +543,6 @@ export function SearchPage({
           <SearchOptionSelect
             label="Sort"
             name="sort"
-            // biome-ignore lint/performance/noJsxPropsBind: Search option handlers are local leaf callbacks.
             onValueChange={(sort) => updateState({ sort })}
             options={sortOptions}
             value={state.sort}
@@ -587,7 +574,6 @@ export function SearchPage({
           {conflict ? (
             <Button
               className="pill-button"
-              // biome-ignore lint/performance/noJsxPropsBind: Retry resets this page's exact query key.
               onClick={() => queryClient.resetQueries({ exact: true, queryKey })}
               variant="outline"
             >

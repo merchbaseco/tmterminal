@@ -464,7 +464,7 @@ export function createTrademarkIngestion(options: {
     try {
       const discovered: DiscoveredProduct[] = [];
       for (const product of supportedProducts) {
-        // biome-ignore lint/performance/noAwaitInLoops: ODP permits one concurrent request per API key.
+        // WARNING: USPTO allows one request at a time per API key.
         discovered.push(await options.sourceCatalog.discover(product));
       }
       const artifactCount = await retainDiscovery(discovered);
@@ -546,7 +546,6 @@ export function createTrademarkIngestion(options: {
                 source_to_date: artifact.toDate,
               };
             });
-          // biome-ignore lint/performance/noAwaitInLoops: Catalog writes stay bounded and ordered under one ingestion lock.
           const inserted = await transaction<Array<{ id: string }>>`
           insert into source_artifact ${transaction(rows)}
           on conflict (product, filename) do nothing returning id
@@ -897,7 +896,6 @@ async function acceptRetainedArtifactIdentities(
     notices.push(retainedIdentityNotice(stored, plan));
     switch (plan.kind) {
       case "sync": {
-        // biome-ignore lint/performance/noAwaitInLoops: Catalog writes stay bounded and ordered under one ingestion lock.
         const updated = await database<Array<{ id: string }>>`
           update source_artifact set expected_bytes = ${plan.bytes},
             source_from_date = ${plan.fromDate}, source_to_date = ${plan.toDate},

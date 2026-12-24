@@ -54,15 +54,11 @@ class TestIntersectionObserver implements IntersectionObserver {
       intersectionCallback = undefined;
     }
   }
-  observe() {
-    // Intersection delivery is driven explicitly by each test.
-  }
+  observe() {}
   takeRecords() {
     return [];
   }
-  unobserve() {
-    // Intersection delivery is driven explicitly by each test.
-  }
+  unobserve() {}
 }
 
 class TestResizeObserver implements ResizeObserver {
@@ -77,7 +73,6 @@ class TestResizeObserver implements ResizeObserver {
   observe(target: Element) {
     const blockSize = (target as HTMLElement).dataset.testid === "search-result-row" ? 84 : 640;
     queueMicrotask(() => {
-      // biome-ignore lint/suspicious/noUnnecessaryConditions: disconnect can run before this queued callback.
       if (!this.active) {
         return;
       }
@@ -95,9 +90,7 @@ class TestResizeObserver implements ResizeObserver {
       );
     });
   }
-  unobserve() {
-    // Resize delivery is driven by observe.
-  }
+  unobserve() {}
 }
 
 function resultPage(offset: number, count: number, total: number): SearchPageResult {
@@ -149,7 +142,6 @@ function renderSearch(
       <QueryClientProvider client={queryClient}>
         <SearchPage
           api={api}
-          // biome-ignore lint/performance/noJsxPropsBind: The test harness owns URL navigation state locally.
           onNavigate={(href, sourceSearch) =>
             setEntry({
               search: new URL(href, "https://example.test").search,

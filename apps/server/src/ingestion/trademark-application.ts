@@ -430,25 +430,21 @@ async function replaceMarks(database: Database, projections: MarkUpsertProjectio
     }))
   );
   for (let offset = 0; offset < classes.length; offset += childInsertBatchSize) {
-    // biome-ignore lint/performance/noAwaitInLoops: Child collection statements are deliberately bounded.
     await database`insert into mark_class ${database(
       classes.slice(offset, offset + childInsertBatchSize)
     )}`;
   }
   for (let offset = 0; offset < owners.length; offset += childInsertBatchSize) {
-    // biome-ignore lint/performance/noAwaitInLoops: Child collection statements are deliberately bounded.
     await database`insert into mark_owner ${database(
       owners.slice(offset, offset + childInsertBatchSize)
     )}`;
   }
   for (let offset = 0; offset < goods.length; offset += childInsertBatchSize) {
-    // biome-ignore lint/performance/noAwaitInLoops: Child collection statements are deliberately bounded.
     await database`insert into mark_goods_services ${database(
       goods.slice(offset, offset + childInsertBatchSize)
     )}`;
   }
   for (let offset = 0; offset < events.length; offset += childInsertBatchSize) {
-    // biome-ignore lint/performance/noAwaitInLoops: Child collection statements are deliberately bounded.
     await database`insert into mark_status_event ${database(
       events.slice(offset, offset + childInsertBatchSize)
     )}`;

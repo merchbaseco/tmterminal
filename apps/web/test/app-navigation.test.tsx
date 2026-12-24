@@ -46,9 +46,7 @@ class TestResizeObserver implements ResizeObserver {
       );
     });
   }
-  unobserve() {
-    // Individual observations are not retained by this test double.
-  }
+  unobserve() {}
 }
 
 globalThis.ResizeObserver = TestResizeObserver;

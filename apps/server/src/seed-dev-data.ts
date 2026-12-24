@@ -13,22 +13,6 @@ import { buildDevSeedPlan, defaultSeedOptions } from "./dev-seed/plan.ts";
 import { writeDevSeedPlan } from "./dev-seed/write-plan.ts";
 import { createAccessProjectionStore } from "./queries/access-projection-store.ts";
 
-/**
- * Fills a local database with a synthetic week of trademark data so search,
- * mark detail, screening, and Source Status have something to render.
- * `bun run dev` and Cloud start run it. The loopback guard refuses any
- * non-local host.
- *
- *   bun run db:seed:dev
- *   bun run db:seed:dev --seed=friday --marks=200 --days=14
- *
- * A guarded local Access Projection authorizes the shared development user.
- *
- * Every row is fabricated locally. The seed never contacts the USPTO Open Data
- * Portal, and it never leaves an artifact in a state a running ingestion
- * worker would reserve — see `dev-seed/build-source-state.ts`.
- */
-
 const args = new Map(
   process.argv.slice(2).map((value) => {
     const [name, ...rest] = value.split("=");

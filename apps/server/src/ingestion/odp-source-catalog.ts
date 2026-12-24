@@ -123,7 +123,6 @@ async function boundedResponseText(response: Response) {
         );
       }
       chunks.push(chunk.value);
-      // biome-ignore lint/performance/noAwaitInLoops: A response stream must be read sequentially.
       chunk = await reader.read();
     }
     const bytes = new Uint8Array(byteCount);

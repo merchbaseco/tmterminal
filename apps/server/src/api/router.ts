@@ -76,7 +76,6 @@ const marksRouter = t.router({
       return await ctx.marks.list(input);
     } catch (error) {
       if (error instanceof DataVersionConflictError) {
-        // biome-ignore lint/style/useErrorCause: TRPCError receives the original cause in its options.
         throw new TRPCError({ cause: error, code: "CONFLICT", message: error.message });
       }
       throw error;
@@ -91,7 +90,6 @@ const marksRouter = t.router({
       return await ctx.marks.search(input);
     } catch (error) {
       if (error instanceof DataVersionConflictError) {
-        // biome-ignore lint/style/useErrorCause: TRPCError receives the original cause in its options.
         throw new TRPCError({ cause: error, code: "CONFLICT", message: error.message });
       }
       throw error;

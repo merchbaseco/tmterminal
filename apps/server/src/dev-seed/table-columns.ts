@@ -1,15 +1,3 @@
-/**
- * Column declarations for each seeded table, in FK-safe write order. The
- * writer feeds them to `jsonb_to_recordset`, so the declared type is what
- * casts each JSON value into the column — enum columns therefore name their
- * PostgreSQL enum type rather than `text`, because there is no implicit cast
- * from text into an enum on insert.
- *
- * `mark.search_status`, `mark.word_mark_normalized` and `mark.word_mark_folded` are absent by design:
- * all are GENERATED ALWAYS, so the seed sets `status_code` and `word_mark`
- * and lets the database derive the rest, exactly as ingestion does.
- */
-
 export const seedTableColumns = {
   account: {
     created_at: "timestamptz",
@@ -138,7 +126,6 @@ export const seedTableColumns = {
 
 export type SeedTableName = keyof typeof seedTableColumns;
 
-/** Insert order, chosen so every foreign key already has its parent row. */
 export const seedTableOrder: SeedTableName[] = [
   "account",
   "data_state",
@@ -152,15 +139,6 @@ export const seedTableOrder: SeedTableName[] = [
   "trademark_recency",
 ];
 
-/**
- * Clear order for a re-run. The four `mark_*` child tables cascade from `mark`
- * but are deleted explicitly so the reset is legible rather than implied.
- * `account` is absent: the seed owns only its own account row and removes that
- * one by owner and by its own deterministic id, so a developer's externally authenticated
- * account and its saved search preferences survive a re-seed. `role_assignment`
- * is absent for the same reason — the writer re-grants the operator role
- * instead.
- */
 export const seedClearOrder: string[] = [
   "mark_status_event",
   "mark_goods_services",
