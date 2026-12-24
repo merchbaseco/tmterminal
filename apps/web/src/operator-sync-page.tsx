@@ -57,7 +57,7 @@ const timestamp = (value: string | null) =>
     ? new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" }).format(
         new Date(value)
       )
-    : "—";
+    : "–";
 
 function activityTooltipRows(point: Record<string, unknown>): TooltipRow[] {
   return [
@@ -156,25 +156,26 @@ export function StatusPage({
 
   useEffect(() => {
     let active = true;
-    const request = operatorApi
-      ? Promise.all([
-          operatorApi.status(),
-          operatorApi.artifacts({ filter: "all", limit, offset: 0 }),
-        ]).then(([nextStatus, nextArtifacts]) => ({ nextArtifacts, nextStatus }))
-      : api.status().then((nextStatus) => ({ nextArtifacts: null, nextStatus }));
-    request
-      .then(({ nextArtifacts, nextStatus }) => {
+    const load = async () => {
+      try {
+        const [nextStatus, nextArtifacts] = operatorApi
+          ? await Promise.all([
+              operatorApi.status(),
+              operatorApi.artifacts({ filter: "all", limit, offset: 0 }),
+            ])
+          : [await api.status(), null];
         if (active) {
           setStatus(nextStatus);
           setOperatorStatus(operatorApi ? (nextStatus as Outputs["status"]) : null);
           setArtifacts(nextArtifacts);
         }
-      })
-      .catch(() => {
+      } catch {
         if (active) {
           setError("load");
         }
-      });
+      }
+    };
+    load();
     return () => {
       active = false;
     };
@@ -519,6 +520,7 @@ function AttentionItems({ attention }: { attention: Outputs["status"]["attention
       <h3 className="sr-only" id="attention-heading">
         Needs attention
       </h3>
+      {/* oxlint-disable-next-line jsx-a11y/no-redundant-roles -- Safari stops announcing a list styled with list-none */}
       <ul className="m-0 list-none p-0" role="list">
         {attention.items.map((item) => (
           <li

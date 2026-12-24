@@ -77,6 +77,18 @@ function bulkInvalidActionLabel(queryCount: number) {
   }
 }
 
+function selectedPhrase(queries: BulkCheckItem[], selectedId: string | null) {
+  const index = Math.max(
+    queries.findIndex((item) => item.id === selectedId),
+    0
+  );
+  return { query: queries[index], tone: phraseTone(index) };
+}
+
+function phraseTone(index: number): HighlightTone {
+  return highlightTones[index % highlightTones.length] ?? "lime";
+}
+
 export function BulkCheckPage({
   api,
   initialState,
@@ -119,45 +131,44 @@ export function BulkCheckPage({
       );
     },
   });
-  const selectedQuery =
-    mutation.data?.queries.find((item) => item.id === selectedQueryId) ?? mutation.data?.queries[0];
-  const selectedQueryIndex = mutation.data?.queries.findIndex(
-    (item) => item.id === selectedQuery?.id
+  const { data: checked, mutate, reset } = mutation;
+  const { query: selectedQuery, tone: selectedTone } = selectedPhrase(
+    checked?.queries ?? [],
+    selectedQueryId
   );
-  const selectedTone = highlightTones[(selectedQueryIndex ?? 0) % highlightTones.length] ?? "lime";
 
   useEffect(() => {
     if (!(initialState && !restored.current)) {
       return;
     }
     restored.current = true;
-    mutation.mutate({ ...initialState.options, queries: queriesFrom(initialState.value) });
-  }, [initialState, mutation]);
+    mutate({ ...initialState.options, queries: queriesFrom(initialState.value) });
+  }, [initialState, mutate]);
 
   useLayoutEffect(() => {
-    if (!(initialState && mutation.data && !scrollRestored.current)) {
+    if (!(initialState && checked && !scrollRestored.current)) {
       return;
     }
     scrollRestored.current = true;
     window.scrollTo(0, restoreScrollOffset);
-  }, [initialState, mutation.data, restoreScrollOffset]);
+  }, [initialState, checked, restoreScrollOffset]);
 
   const selectQuery = useCallback((id: string) => setSelectedQueryId(id), []);
   const startOver = useCallback(() => {
-    mutation.reset();
+    reset();
     setSelectedQueryId(null);
     setValue("");
     window.scrollTo(0, 0);
-  }, [mutation]);
+  }, [reset]);
   const submit = useCallback(
     (event: FormEvent<HTMLFormElement>) => {
       event.preventDefault();
       if (queries.length === 0 || hasTooManyQueries) {
         return;
       }
-      mutation.mutate({ ...options, queries });
+      mutate({ ...options, queries });
     },
-    [hasTooManyQueries, mutation, options, queries]
+    [hasTooManyQueries, mutate, options, queries]
   );
   const checkedOptions = submittedCheckOptions(mutation.variables, options);
   const openMark = useCallback(
@@ -166,33 +177,32 @@ export function BulkCheckPage({
         kind: "bulk",
         options: checkedOptions,
         selectedQueryId: selectedQuery?.id ?? null,
-        value: mutation.data?.queries.map(({ query }) => query).join("\n") ?? value,
+        value: checked?.queries.map(({ query }) => query).join("\n") ?? value,
       }),
-    [checkedOptions, mutation.data?.queries, onOpenMark, selectedQuery?.id, value]
+    [checked, checkedOptions, onOpenMark, selectedQuery?.id, value]
   );
   const recheck = useCallback(
     (nextOptions: CheckOptionValues) => {
-      const checkedQueries =
-        mutation.data?.queries.map(({ id, query }) => ({ id, query })) ?? queries;
-      mutation.mutate({ ...nextOptions, queries: checkedQueries });
+      const checkedQueries = checked?.queries.map(({ id, query }) => ({ id, query })) ?? queries;
+      mutate({ ...nextOptions, queries: checkedQueries });
     },
-    [mutation, mutation.data?.queries, queries]
+    [checked, mutate, queries]
   );
   const refreshCheck = useCallback(() => recheck(checkedOptions), [checkedOptions, recheck]);
   const changeOptions = useCallback(
     (nextOptions: CheckOptionValues) => {
       setOptions(nextOptions);
-      if (mutation.data) {
+      if (checked) {
         recheck(nextOptions);
       }
     },
-    [mutation.data, recheck]
+    [checked, recheck]
   );
 
   return (
     <main className="page-shell page-start isolate flex min-h-[calc(100dvh-var(--topbar-height,4.5rem))] flex-col [--search-side-column:clamp(13rem,18vw,16rem)]">
-      {mutation.data ? <h1 className="sr-only">Bulk trademark check</h1> : <SearchMasthead />}
-      <div className={mutation.data ? undefined : "pt-[clamp(1.5rem,4vw,3.5rem)] pb-5"}>
+      {checked ? <h1 className="sr-only">Bulk trademark check</h1> : <SearchMasthead />}
+      <div className={checked ? undefined : "pt-[clamp(1.5rem,4vw,3.5rem)] pb-5"}>
         <SearchComposer
           actionLabel="Bulk check"
           actionPlacement="below"
@@ -203,11 +213,11 @@ export function BulkCheckPage({
           multiline
           name="queries"
           onNavigate={onNavigate}
-          onStartOver={mutation.data ? startOver : undefined}
+          onStartOver={checked ? startOver : undefined}
           onSubmit={submit}
           onValueChange={setValue}
           placeholder={"One phrase per line\nSunset Society\nOcean Supply"}
-          startOverLabel={mutation.data ? "Check different phrases" : undefined}
+          startOverLabel={checked ? "Check different phrases" : undefined}
           value={value}
         />
         <CheckOptions onChange={changeOptions} value={options} />
@@ -227,25 +237,23 @@ export function BulkCheckPage({
         </p>
       ) : null}
 
-      {mutation.data ? (
+      {checked && selectedQuery ? (
         <>
           <PhraseNavigator
             onSelect={selectQuery}
-            queries={mutation.data.queries}
-            selectedId={selectedQuery?.id ?? null}
+            queries={checked.queries}
+            selectedId={selectedQuery.id}
           />
-          {selectedQuery ? (
-            <BulkTrademarkResults
-              api={api}
-              dataVersion={mutation.data.meta.dataVersion}
-              item={selectedQuery}
-              onConflict={refreshCheck}
-              onOpenMark={openMark}
-              options={checkedOptions}
-              preferences={preferences}
-              tone={selectedTone}
-            />
-          ) : null}
+          <BulkTrademarkResults
+            api={api}
+            dataVersion={checked.meta.dataVersion}
+            item={selectedQuery}
+            onConflict={refreshCheck}
+            onOpenMark={openMark}
+            options={checkedOptions}
+            preferences={preferences}
+            tone={selectedTone}
+          />
         </>
       ) : null}
       <LegalFooter />
@@ -274,7 +282,7 @@ function PhraseNavigator({
             item={item}
             key={item.id}
             onSelect={onSelect}
-            tone={highlightTones[index % highlightTones.length] ?? "lime"}
+            tone={phraseTone(index)}
           />
         ))}
       </div>
@@ -398,9 +406,10 @@ function BulkTrademarkResults({
   const firstPage = data?.pages[0];
   const total = firstPage?.total ?? 0;
   const conflict = trpcErrorCode(query.error) === "CONFLICT";
+  const { fetchNextPage } = query;
   const loadMore = useCallback(() => {
-    query.fetchNextPage();
-  }, [query.fetchNextPage]);
+    fetchNextPage();
+  }, [fetchNextPage]);
 
   return (
     <section aria-label={`Trademark results for ${item.query}`} className="border-border border-x">

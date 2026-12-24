@@ -46,6 +46,7 @@ import { type SearchApi, SearchPage } from "./search-page.tsx";
 import { defaultSearchPreferences, type SearchPreferences } from "./search-preferences.ts";
 import { useSession } from "./session.tsx";
 import { StatusPageSkeleton } from "./status-page-skeleton.tsx";
+import { useDraft } from "./use-draft.ts";
 
 type SearchToolRestoreState = BulkCheckRestoreState | TextCheckRestoreState;
 
@@ -163,23 +164,22 @@ function SignedInApp({ location }: { location: BrowserLocation }) {
     let active = true;
     setSearchPreferencesLoading(true);
     setSearchPreferencesError(null);
-    accountApi
-      .getPreferences()
-      .then((preferences) => {
+    const load = async () => {
+      try {
+        const preferences = await accountApi.getPreferences();
         if (active) {
           setSearchPreferences(preferences);
         }
-      })
-      .catch(() => {
+      } catch {
         if (active) {
           setSearchPreferencesError("Search preferences could not be loaded.");
         }
-      })
-      .finally(() => {
-        if (active) {
-          setSearchPreferencesLoading(false);
-        }
-      });
+      }
+      if (active) {
+        setSearchPreferencesLoading(false);
+      }
+    };
+    load();
     return () => {
       active = false;
     };
@@ -228,18 +228,13 @@ function SignedInApp({ location }: { location: BrowserLocation }) {
   const [operator, setOperator] = useState(false);
   useEffect(() => {
     let active = true;
-    client.viewer.role
-      .query()
-      .then((viewer) => {
-        if (active) {
-          setOperator(viewer.operator);
-        }
-      })
-      .catch(() => {
-        if (active) {
-          setOperator(false);
-        }
-      });
+    const load = async () => {
+      const viewer = await client.viewer.role.query().catch(() => ({ operator: false }));
+      if (active) {
+        setOperator(viewer.operator);
+      }
+    };
+    load();
     return () => {
       active = false;
     };
@@ -542,8 +537,7 @@ function MobileNavMenu({
 function SignedOutSearch({ search }: { search: string }) {
   const { signIn } = useSession();
   const locationQuery = new URLSearchParams(search).get("q") ?? "";
-  const [query, setQuery] = useState(locationQuery);
-  useEffect(() => setQuery(locationQuery), [locationQuery]);
+  const [query, setQuery] = useDraft(locationQuery);
   const handleSubmit = useCallback(
     (event: FormEvent<HTMLFormElement>) => {
       event.preventDefault();

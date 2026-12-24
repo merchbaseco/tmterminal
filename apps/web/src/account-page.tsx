@@ -166,6 +166,7 @@ export function AccountPage({
           </div>
           <Button
             className="pill-button max-[48rem]:w-full"
+            // oxlint-disable-next-line jsx-a11y/control-has-associated-label -- Button puts its children inside this link
             render={<a href={apiKeysUrl} rel="noreferrer" target="_blank" />}
           >
             Manage API keys

@@ -103,14 +103,18 @@ export function MarkDetailPage({
   );
 
   const copySerialNumber = useCallback(() => {
-    navigator.clipboard.writeText(serialNumber).then(
-      () => {
-        setSerialCopied(true);
-        window.clearTimeout(copyTimer.current);
-        copyTimer.current = window.setTimeout(() => setSerialCopied(false), 1500);
-      },
-      () => setSerialCopied(false)
-    );
+    const copy = async () => {
+      try {
+        await navigator.clipboard.writeText(serialNumber);
+      } catch {
+        setSerialCopied(false);
+        return;
+      }
+      setSerialCopied(true);
+      window.clearTimeout(copyTimer.current);
+      copyTimer.current = window.setTimeout(() => setSerialCopied(false), 1500);
+    };
+    copy();
   }, [serialNumber]);
 
   const handleBack = useCallback(
@@ -126,21 +130,22 @@ export function MarkDetailPage({
 
   useEffect(() => {
     let active = true;
-    api
-      .get(serialNumber)
-      .then((detail) => {
+    const load = async () => {
+      try {
+        const detail = await api.get(serialNumber);
         if (active) {
           setMark(detail);
         }
-      })
-      .catch((cause: unknown) => {
+      } catch (cause) {
         const data = cause instanceof Error && "data" in cause ? cause.data : null;
         const notFound =
           data && typeof data === "object" && "code" in data && data.code === "NOT_FOUND";
         if (active) {
           setError(notFound ? "not-found" : "failed");
         }
-      });
+      }
+    };
+    load();
     return () => {
       active = false;
     };
@@ -212,6 +217,7 @@ export function MarkDetailPage({
             <Button
               className="pill-button max-[48rem]:w-full"
               render={
+                // oxlint-disable-next-line jsx-a11y/control-has-associated-label -- Button puts its children inside this link
                 <a
                   href={officialRecordHref(mark.mark.serialNumber)}
                   rel="noreferrer"
@@ -274,7 +280,7 @@ export function MarkDetailPage({
                         ) : (
                           <>
                             <span className="sr-only">International class not recorded</span>
-                            <span aria-hidden="true">—</span>
+                            <span aria-hidden="true">–</span>
                           </>
                         )}
                       </div>

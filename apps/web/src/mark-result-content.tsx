@@ -29,9 +29,11 @@ const typeLabels = {
   typeset: "Typeset",
 } as const;
 
+const noIndicators: Array<{ label: string; tone: HighlightTone }> = [];
+
 export function MarkResultContent({
   contextLabel,
-  indicators = [],
+  indicators = noIndicators,
   item,
   onOpen,
 }: {

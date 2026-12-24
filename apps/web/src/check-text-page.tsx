@@ -96,8 +96,8 @@ export function CheckTextPage({
   );
   const activeHighlight = highlights.find(({ key }) => key === selectedHighlight);
   const visibleHighlights = activeHighlight ? [activeHighlight] : highlights;
-  const visibleMatches = activeHighlight?.matches ?? result?.matches ?? [];
-  const items = useMemo(() => uniqueTrademarks(visibleMatches), [visibleMatches]);
+  const visibleMatches = activeHighlight?.matches ?? result?.matches;
+  const items = useMemo(() => uniqueTrademarks(visibleMatches ?? []), [visibleMatches]);
 
   useEffect(() => {
     if (!(initialState && !restored.current)) {
@@ -194,42 +194,62 @@ export function CheckTextPage({
             onSelect={selectHighlight}
             result={result}
           />
-          <section
-            aria-label="Text check results"
-            aria-live="polite"
-            className="border-border border-x"
-          >
-            <TrademarkResultSummary
-              signals={[
-                { label: "Live exact", value: items.length },
-                { label: "Live partial", value: 0 },
-              ]}
-              totalLabel={`${items.length} ${items.length === 1 ? "trademark" : "trademarks"}`}
-            />
-            {items.length > 0 ? (
-              <ol aria-label="Trademark results" className="m-0 w-full list-none p-0">
-                {items.map((item) => (
-                  <TrademarkResultRow
-                    density={preferences.resultDensity}
-                    indicators={resultIndicators(item.serialNumber, visibleHighlights, result.text)}
-                    item={item}
-                    key={item.serialNumber}
-                    onOpen={openMark}
-                    total={items.length}
-                  />
-                ))}
-              </ol>
-            ) : (
-              <TrademarkEmptyState
-                description="No live word marks matched this text."
-                title="No live matches"
-              />
-            )}
-          </section>
+          <TextCheckResults
+            density={preferences.resultDensity}
+            highlights={visibleHighlights}
+            items={items}
+            onOpenMark={openMark}
+            text={result.text}
+          />
         </>
       ) : null}
       <LegalFooter />
     </main>
+  );
+}
+
+function TextCheckResults({
+  density,
+  highlights,
+  items,
+  onOpenMark,
+  text,
+}: {
+  density: SearchPreferences["resultDensity"];
+  highlights: HighlightGroup[];
+  items: TrademarkResultItem[];
+  onOpenMark: (serialNumber: string, scrollOffset: number) => void;
+  text: string;
+}) {
+  return (
+    <section aria-label="Text check results" aria-live="polite" className="border-border border-x">
+      <TrademarkResultSummary
+        signals={[
+          { label: "Live exact", value: items.length },
+          { label: "Live partial", value: 0 },
+        ]}
+        totalLabel={`${items.length} ${items.length === 1 ? "trademark" : "trademarks"}`}
+      />
+      {items.length > 0 ? (
+        <ol aria-label="Trademark results" className="m-0 w-full list-none p-0">
+          {items.map((item) => (
+            <TrademarkResultRow
+              density={density}
+              indicators={resultIndicators(item.serialNumber, highlights, text)}
+              item={item}
+              key={item.serialNumber}
+              onOpen={onOpenMark}
+              total={items.length}
+            />
+          ))}
+        </ol>
+      ) : (
+        <TrademarkEmptyState
+          description="No live word marks matched this text."
+          title="No live matches"
+        />
+      )}
+    </section>
   );
 }
 
