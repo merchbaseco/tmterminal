@@ -46,3 +46,5 @@ With no flag it only reports. Then add one:
 
 To use a ZIP downloaded by hand from the USPTO portal, stop the worker, run
 `bun run source:import TRTDXFAP /path/to/apc260714.zip` with the name unchanged, and start the worker.
+On the mini it needs `VARLOCK_ENV=production` and a production 1Password identity, as the deploy script
+sets up; without them it reads development settings (from the code, not tried there).

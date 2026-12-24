@@ -1,6 +1,7 @@
 # Real USPTO records
 
-Exact bytes cut from official USPTO files, each a single `<case-file>`. Tests read them. Add a case the
+Exact bytes cut from official USPTO files, each a single `<case-file>`. Tests read some; the rest are kept because
+each shows a shape that is hard to find again. Add a case the
 same way; never rebuild one from our database.
 
 | Record | Mark | From | Position | Why it is here |

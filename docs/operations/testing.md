@@ -1,11 +1,11 @@
 # Testing
 
-CI runs `bun run check:fast` and lint. It doesn't run the database tests, which hold all the matching
-and ingestion coverage, and a green push deploys. **Run them before every push that touches the
+CI runs `bun run check:fast` and `bun run lint`. It doesn't run the database tests, which are the only
+ones that match and load against a real PostgreSQL, and a green push deploys. **Run them before every push that touches the
 server.**
 
 ```bash
-bun run check          # everything, needs Docker
+bun run lint && bun run check      # everything, needs Docker
 bun run test:integration:compose   # only the database tests, needs Docker
 ```
 

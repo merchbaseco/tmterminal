@@ -18,7 +18,7 @@ This is information, not legal advice. Check important decisions with the USPTO 
 | | |
 | --- | --- |
 | [Website](https://tmterminal.merchbase.co) | Search and mark pages, with a Merchbase sign-in |
-| [MCP server](apps/docs/mcp.md) | The same tools for agents, with a Merchbase sign-in |
+| [MCP server](apps/docs/mcp.md) | Search, mark lookup and text screening for agents, with a Merchbase sign-in |
 | [HTTP client](packages/http-client/README.md) | Typed TypeScript calls, with a Merchbase API key |
 | [`tt` CLI](packages/cli/README.md) | JSON in the terminal, with a Merchbase API key |
 

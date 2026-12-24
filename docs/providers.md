@@ -32,7 +32,8 @@ https://data.uspto.gov/apis/getting-started and https://data.uspto.gov/support/f
 ## USPTO: files
 
 Two products: `TRTYRAP` (yearly, about 91 files covering everything since 1884) and `TRTDXFAP`
-(daily). XML documentation: https://www.uspto.gov/learning-and-resources/xml-resources. All of this
+(daily). The yearly listing can hold two sets at once: on 2026-07-15 it had 86 files ending 2024-12-31
+and 91 ending 2025-12-31. XML documentation: https://www.uspto.gov/learning-and-resources/xml-resources. All of this
 was measured on real files in July 2026 unless dated otherwise.
 
 - **A daily file can come back under the same name with different bytes** (`apc260930.zip`,
@@ -53,7 +54,8 @@ was measured on real files in July 2026 unless dated otherwise.
 
 - **Status codes 000, 622, 715 and 970 are "Indifferent"** in USPTO's own table, neither live nor
   dead. 715 is a cancelled mark restored to pending. The table is
-  `Table1TrademarkStatusCodes_20250813.doc`, still current on 2026-12-24.
+  `Table1TrademarkStatusCodes_20250813.doc`, still current on 2026-12-24. Fetch it from the `api.uspto.gov` address in
+  `status-policy.ts`; the website's link answered 200 with a web page instead of the file.
 - **Drawing codes 3 and 5 hold words too:** 3 is a design with words, 5 is stylized words. Only 2 is
   design alone. 1 is the pre-2003 typeset form of 4. 0 and 6 are neither.
 - **`primary-code` 025 means clothing only for marks filed on or after 1973-09-01.** Before that it is
@@ -65,7 +67,8 @@ was measured on real files in July 2026 unless dated otherwise.
 - USPTO's own search has "pseudo classes" for foreign (Madrid) marks. The XML documentation has no
   such field, so we can't match on them (2026-12-24).
 
-Real records for these cases are in `fixtures/uspto/records`.
+Real records for 715, the drawing codes and `primary-code` are in `fixtures/uspto/records`. None shows
+000, 622, 970 or an old international class.
 
 ## Cloudflare and MCP
 
@@ -93,6 +96,8 @@ Real records for these cases are in `fixtures/uspto/records`.
 
 - Compose cuts an interpolated value at `$`, and fills in the whole file even for `build`. Pass
   secrets by bare name.
+- Docker on the mini is Colima, started at login. If it doesn't start after a reboot, everything here is
+  down (from the July 2026 setup, unverified since).
 - `docker build` ignores an undeclared build argument without saying so.
 - MPTCP is off in every container because of CVE-2026-98432. First done by hand on the host,
   which left the checkout dirty and blocked deploys (2026-11-01).

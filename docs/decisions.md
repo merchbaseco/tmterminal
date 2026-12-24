@@ -12,11 +12,12 @@ Things that look odd and are deliberate. Outside systems' own quirks are in [pro
 - **A failed download stays `blocked`.** USPTO's yearly limit makes automatic retries dangerous.
   [Deployment](operations/deployment.md#when-a-uspto-file-is-stuck) says how to repair one.
 - **A record's transaction date decides which version wins,** never the file's name, dates or load
-  order. Two different versions with the same date mark the file `needs_attention`, because nothing
-  says which is right. A replaced file may correct its own earlier version. A serial missing from the
+  order. Two files that disagree on the same date mark the newer one `needs_attention`, because
+  nothing says which is right. Within one file the later record wins. A replaced file may correct its own earlier version. A serial missing from the
   replacement stays.
 - **A mark is stored only with Class 025 evidence and a word mark.** Once stored it stays, dead or
-  not. If a later version drops Class 025, the mark keeps its last state.
+  not. If a later file drops Class 025, the mark keeps its last state. Only a corrected copy of the
+  same file, or a reload with a newer parser, can remove it.
 - **Every processed serial keeps a small recency row,** stored or not, so replaying an old file can't
   bring back stale data.
 - **`dataVersion` is for paging, not freshness.** It changes when visible data changes, and a page
@@ -34,7 +35,8 @@ Things that look odd and are deliberate. Outside systems' own quirks are in [pro
 
 ## Access
 
-- **The request's `Host` picks the rules.** The website host takes browser sessions, the API host
+- **The request's `Host` picks the rules.** The website host takes browser sessions (its `/mcp` paths
+  follow the API rules), the API host
   takes people and machine keys, the internal host takes only access snapshots from Merchbase Access.
   Forwarded host headers are ignored. MCP takes people only.
 - **Accounts belong to the Merchbase user ID,** never an email or a Cloudflare subject. One person can
