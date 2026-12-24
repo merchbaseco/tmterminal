@@ -6,6 +6,7 @@ const loadModule = createRequire(import.meta.url);
 const Open = loadModule("unzipper").Open as {
   file: (path: string, options: { tailSize: number }) => Promise<{ files: ZipEntry[] }>;
 };
+// WARNING: unzipper rejects a ZIP with a long comment unless told where its directory starts, and its streaming parser hung on full-size files under Bun 1.3.5. Open by path.
 const zipEndOfCentralDirectoryBytes = 22;
 const zipMaxCommentBytes = 65_535;
 const zipCentralDirectoryTailBytes = zipEndOfCentralDirectoryBytes + zipMaxCommentBytes;
@@ -68,6 +69,7 @@ async function findZipEndOfCentralDirectory(archivePath: string) {
       }
       bytesRead += result.bytesRead;
     }
+    // WARNING: search backwards. Compressed bytes can look like the end-of-directory signature.
     for (let offset = tailSize - zipEndOfCentralDirectoryBytes; offset >= 0; offset -= 1) {
       if (tail.readUInt32LE(offset) !== zipEndOfCentralDirectorySignature) {
         continue;

@@ -15,6 +15,7 @@ const maximumErrorBodyBytes = 4096;
 const maximumRetryAfterSeconds = 365 * 24 * 60 * 60;
 const odpDownloadUrl = z.url().refine((value) => new URL(value).origin === odpOrigin);
 const odpDataDownloadUrl = z.url().refine((value) => new URL(value).origin === odpDataOrigin);
+// WARNING: USPTO sends no time zone. Reading these as UTC is unverified.
 const odpTimestamp = z
   .string()
   .regex(/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/)
@@ -76,6 +77,7 @@ function responseState(response: Response): SourceResponseState {
   return state;
 }
 
+// WARNING: a download 429 says how long to wait only inside a JSON string, with no usable Retry-After (undocumented, 2026-07-20).
 async function fileQuotaState(response: Response) {
   const body = await boundedResponseText(response);
   if (!body) {
@@ -291,6 +293,7 @@ export function createOdpSourceCatalog(options: {
       if (!odpDownloadUrl.safeParse(downloadUrl).success) {
         throw new SourceContractError("USPTO ODP download identity is invalid");
       }
+      // WARNING: the redirect link expires in 5 seconds and points at another host. Follow it at once, without the API key.
       const redirect = await send(
         fetcher,
         downloadUrl,

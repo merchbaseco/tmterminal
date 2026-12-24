@@ -807,6 +807,7 @@ type IdentityChange = SyncIdentity | RepublishIdentity;
 
 type RetainedIdentityPlan = { kind: "keep" } | { kind: "refuse"; message: string } | IdentityChange;
 
+// WARNING: USPTO replaces a file under the same name with different bytes. Failing on that stopped every newer file (2026-10-27).
 function planRetainedIdentity(
   stored: StoredArtifactIdentity,
   catalog: CatalogIdentity

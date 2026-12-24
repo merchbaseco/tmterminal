@@ -3,6 +3,7 @@ set -eu
 
 : "${TMTERMINAL_REVISION:?set TMTERMINAL_REVISION to the deployed Git revision}"
 printf '%s\n' "$TMTERMINAL_REVISION" | grep -qxE '[0-9a-f]{40}'
+# WARNING: probe the API host. The website host answers everything with a Cloudflare sign-in redirect.
 public_origin="https://tmterminal-api.merchbase.co"
 ui_origin="https://tmterminal.merchbase.co"
 

@@ -10,5 +10,6 @@ dist
 !tooling/zknicker-lint/dist
 fixtures/uspto/**/*.doc
 fixtures/uspto/**/*.zip
+# WARNING: copying the host's node_modules overwrites the image's own install.
 **/node_modules
 tmp

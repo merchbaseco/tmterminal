@@ -193,6 +193,7 @@ export const mark = pgTable(
     uniqueIndex("mark_registration_number_unique")
       .on(table.registrationNumber)
       .where(sql`${table.registrationNumber} is not null`),
+    // WARNING: some marks are longer than a btree entry allows (2,704 bytes), and inserting one would fail. Keep these hash indexes.
     index("mark_word_mark_exact_idx").using("hash", table.wordMarkNormalized),
     index("mark_word_mark_folded_idx").using("hash", table.wordMarkFolded),
     index("mark_filing_date_idx").on(table.filingDate, table.serialNumber),

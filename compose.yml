@@ -1,3 +1,4 @@
+# WARNING: MPTCP stays off in every container (CVE-2026-98432).
 services:
   database:
     sysctls:
