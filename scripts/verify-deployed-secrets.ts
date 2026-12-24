@@ -42,19 +42,16 @@ for (const line of schema.split("\n")) {
     continue;
   }
 
-  const item = schemaItemPattern.exec(line);
-  if (item) {
-    const [, name] = item;
-    if (!decorators.includes("@internal")) {
-      declared.add(name);
-      if (decorators.includes("@sensitive")) {
-        sensitive.add(name);
-        if (
-          / @required(\s|$)/u.test(decorators) ||
-          decorators.includes("@required=forEnv(production")
-        ) {
-          requiredInProduction.add(name);
-        }
+  const name = schemaItemPattern.exec(line)?.[1];
+  if (name && !decorators.includes("@internal")) {
+    declared.add(name);
+    if (decorators.includes("@sensitive")) {
+      sensitive.add(name);
+      if (
+        / @required(\s|$)/u.test(decorators) ||
+        decorators.includes("@required=forEnv(production")
+      ) {
+        requiredInProduction.add(name);
       }
     }
   }

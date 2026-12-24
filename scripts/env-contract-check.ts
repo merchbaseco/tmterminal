@@ -82,14 +82,14 @@ const readSchemaItems = (): SchemaItem[] => {
       continue;
     }
 
-    const match = schemaItemPattern.exec(line);
-    if (match) {
+    const name = schemaItemPattern.exec(line)?.[1];
+    if (name) {
       const attached = decorators.join(" ");
       items.push({
         hasExplicitSensitivity: attached.includes("@sensitive") || attached.includes("@public"),
         isInternal: attached.includes("@internal"),
         isSensitive: attached.includes("@sensitive"),
-        name: match[1],
+        name,
       });
     }
 
@@ -187,8 +187,9 @@ const readComposeBlocks = (blockHeader: string, headerIndent: number) => {
     }
 
     const match = composeEntryPattern.exec(line);
-    if (match) {
-      names.push(match[1] ?? match[2]);
+    const name = match?.[1] ?? match?.[2];
+    if (name) {
+      names.push(name);
     }
   }
 
@@ -198,14 +199,18 @@ const readComposeBlocks = (blockHeader: string, headerIndent: number) => {
 const readSchemaReferencedNames = (): Set<string> => {
   const contents = readFileSync(schemaPath, "utf8");
   const names = new Set<string>();
-  for (const match of contents.matchAll(/\$\{?([A-Z][A-Z0-9_]*)\}?/gu)) {
-    names.add(match[1]);
+  for (const [, name] of contents.matchAll(/\$\{?([A-Z][A-Z0-9_]*)\}?/gu)) {
+    if (name) {
+      names.add(name);
+    }
   }
   return names;
 };
 
 const readDockerfileArgs = (): string[] =>
-  [...readFileSync(dockerfilePath, "utf8").matchAll(dockerfileArgPattern)].map((match) => match[1]);
+  [...readFileSync(dockerfilePath, "utf8").matchAll(dockerfileArgPattern)].flatMap(
+    (match) => match[1] ?? []
+  );
 
 const sorted = (names: Iterable<string>) => [...names].sort();
 
