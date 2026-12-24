@@ -44,6 +44,7 @@ async function retainArchive(bytes: Uint8Array) {
 test("streams the sole XML entry from a path-backed ZIP after a consumer pause", async () => {
   const archivePath = await retainArchive(zip);
   const xml = await extractZipXml(archivePath);
+  // oxlint-disable-next-line landmines/no-fixed-sleep -- the pause is what is under test
   await Bun.sleep(20);
 
   expect(await new Response(Readable.toWeb(xml) as unknown as BodyInit).text()).toBe(

@@ -46,6 +46,7 @@ const scheduler = createIngestionScheduler({
   reconcile: () => ingestion.reconcile(),
 });
 let stopping = false;
+// oxlint-disable-next-line prefer-const -- stop() can run before the timer is set
 let heartbeatTimer: Timer | undefined;
 
 async function checkDatabase() {

@@ -27,7 +27,13 @@ export function createIngestionScheduler(options: {
       }
     })();
     activeReconciliation = current;
-    current.finally(() => {
+    scheduleNextAfter(current);
+  }
+
+  async function scheduleNextAfter(current: Promise<void>) {
+    try {
+      await current;
+    } finally {
       activeReconciliation = undefined;
       if (started) {
         nextTimer = setTimeout(() => {
@@ -35,7 +41,7 @@ export function createIngestionScheduler(options: {
           reconcile();
         }, reconciliationDelayMs);
       }
-    });
+    }
   }
 
   return {

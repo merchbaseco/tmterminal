@@ -227,6 +227,7 @@ describe("Trademark Terminal hosted MCP routes", () => {
       await handlerStarted;
       resumeHandler();
       await responseStarted;
+      // oxlint-disable-next-line landmines/no-fixed-sleep -- a crash after the client leaves has no event to wait for
       await Bun.sleep(650);
     } finally {
       resumeHandler();

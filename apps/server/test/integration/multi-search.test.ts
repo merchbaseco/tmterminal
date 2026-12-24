@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, expect, test } from "bun:test";
+import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 
 import { ServiceAccessError } from "@merchbaseco/access";
 import postgres from "postgres";
@@ -23,7 +23,7 @@ if (!databaseUrl) {
 const database = postgres(databaseUrl, { max: 2, prepare: false });
 let server: Awaited<ReturnType<typeof buildServer>>;
 
-function previousWeek(today = new Date()) {
+function previousWeek(today: Date) {
   const current = new Date(
     Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate())
   );
@@ -71,10 +71,11 @@ beforeAll(async () => {
   await resetTestDatabase(database);
   await migrateDatabase(databaseUrl);
   const repository = createTestMarkRepository(database);
-  const reportWindow = previousWeek();
-  await repository.replace(mark("10000001", "Caf\u00e9 Society"));
+  const [clock] = await database<[{ today: Date }]>`select now() as today`;
+  const reportWindow = previousWeek(clock.today);
+  await repository.replace(mark("10000001", "Caf\u00E9 Society"));
   await repository.replace(mark("10000002", "Cafe\u0301"));
-  await repository.replace(mark("10000003", "THE CAF\u00c9 SOCIETY CLUB", { statusCode: "626" }));
+  await repository.replace(mark("10000003", "THE CAF\u00C9 SOCIETY CLUB", { statusCode: "626" }));
   await repository.replace(mark("10000004", "TERMINAL", { sourceTransactionDate: "2026-07-09" }));
   await repository.replace(
     mark("10000005", "TERMINAL CLUB", { sourceTransactionDate: "2026-07-11" })
@@ -1184,8 +1185,9 @@ test("rejects the retired class-filter input", async () => {
   expect(response.json().error.data.code).toBe("BAD_REQUEST");
 });
 
-test("representative-scale search modes use exact and trigram indexes", async () => {
-  await database`
+describe("at representative scale", () => {
+  beforeAll(async () => {
+    await database`
     insert into mark (
       serial_number,
       word_mark,
@@ -1201,86 +1203,89 @@ test("representative-scale search modes use exact and trigram indexes", async ()
       'uspto-normalization-v1', 'TRTYRAP', 'plan.zip', ${"b".repeat(64)}, value
     from generate_series(1, 100000) value
   `;
-  await database.unsafe("vacuum analyze mark");
+    await database.unsafe("vacuum analyze mark");
+  }, 60_000);
 
-  async function indexPlan(input: unknown) {
-    const query = buildSearchQueries(searchInputSchema.parse(input));
-    const plan = await database.unsafe(
-      `explain (format json) ${query.items.text}`,
-      query.items.values
+  test("representative-scale search modes use exact and trigram indexes", async () => {
+    async function indexPlan(input: unknown) {
+      const query = buildSearchQueries(searchInputSchema.parse(input));
+      const plan = await database.unsafe(
+        `explain (format json) ${query.items.text}`,
+        query.items.values
+      );
+      return JSON.stringify(plan);
+    }
+
+    const generalExact = await indexPlan({
+      match: "exact",
+      mode: "multi",
+      query: "plan needle 042421",
+    });
+    const generalPartial = await indexPlan({
+      match: "partial",
+      mode: "multi",
+      query: "needle 042421",
+    });
+    const liveExact = await indexPlan({
+      match: "exact",
+      mode: "multi",
+      query: "plan needle 042400",
+      status: "live",
+    });
+    const livePartial = await indexPlan({
+      match: "partial",
+      mode: "multi",
+      query: "needle 042400",
+      status: "live",
+    });
+    const split = await indexPlan({
+      mode: "split",
+      query: "plan needle 042421",
+    });
+    const wildcard = await indexPlan({
+      mode: "wildcard",
+      query: "plan*042421",
+    });
+    const singularExact = await indexPlan({
+      match: "exact",
+      mode: "multi",
+      query: "plan needles 042421",
+      singular: true,
+    });
+    const singularLivePartial = await indexPlan({
+      match: "partial",
+      mode: "multi",
+      query: "needles 042400",
+      singular: true,
+      status: "live",
+    });
+
+    expect(generalExact).toContain("mark_word_mark_folded_idx");
+    expect(generalPartial).toContain("mark_word_mark_folded_trgm_idx");
+    expect(liveExact).toContain("mark_live_word_mark_folded_idx");
+    expect(livePartial).toContain("mark_live_word_mark_folded_trgm_idx");
+    expect(split).toContain("mark_word_mark_folded_idx");
+    const bulk = buildBulkCheckQuery({
+      queries: [{ id: "plan", query: "needle 042400" }],
+      singular: false,
+      type: "all",
+    });
+    const bulkPlan = JSON.stringify(
+      await database.unsafe(`explain (format json) ${bulk.text}`, bulk.values)
     );
-    return JSON.stringify(plan);
-  }
-
-  const generalExact = await indexPlan({
-    match: "exact",
-    mode: "multi",
-    query: "plan needle 042421",
+    expect(bulkPlan).toContain("mark_live_word_mark_folded_trgm_idx");
+    expect(singularExact).toContain("mark_word_mark_singular_idx");
+    expect(singularLivePartial).toContain("mark_live_word_mark_folded_trgm_idx");
+    expect(singularLivePartial).toContain("mark_live_word_mark_singular_trgm_idx");
+    const singularBulk = buildBulkCheckQuery({
+      queries: [{ id: "plan", query: "needles 042400" }],
+      singular: true,
+      type: "all",
+    });
+    const singularBulkPlan = JSON.stringify(
+      await database.unsafe(`explain (format json) ${singularBulk.text}`, singularBulk.values)
+    );
+    expect(singularBulkPlan).toContain("mark_live_word_mark_singular_trgm_idx");
+    expect(wildcard).toContain("mark_word_mark_normalized_trgm_idx");
   });
-  const generalPartial = await indexPlan({
-    match: "partial",
-    mode: "multi",
-    query: "needle 042421",
-  });
-  const liveExact = await indexPlan({
-    match: "exact",
-    mode: "multi",
-    query: "plan needle 042400",
-    status: "live",
-  });
-  const livePartial = await indexPlan({
-    match: "partial",
-    mode: "multi",
-    query: "needle 042400",
-    status: "live",
-  });
-  const split = await indexPlan({
-    mode: "split",
-    query: "plan needle 042421",
-  });
-  const wildcard = await indexPlan({
-    mode: "wildcard",
-    query: "plan*042421",
-  });
-  const singularExact = await indexPlan({
-    match: "exact",
-    mode: "multi",
-    query: "plan needles 042421",
-    singular: true,
-  });
-  const singularLivePartial = await indexPlan({
-    match: "partial",
-    mode: "multi",
-    query: "needles 042400",
-    singular: true,
-    status: "live",
-  });
-
-  expect(generalExact).toContain("mark_word_mark_folded_idx");
-  expect(generalPartial).toContain("mark_word_mark_folded_trgm_idx");
-  expect(liveExact).toContain("mark_live_word_mark_folded_idx");
-  expect(livePartial).toContain("mark_live_word_mark_folded_trgm_idx");
-  expect(split).toContain("mark_word_mark_folded_idx");
-  const bulk = buildBulkCheckQuery({
-    queries: [{ id: "plan", query: "needle 042400" }],
-    singular: false,
-    type: "all",
-  });
-  const bulkPlan = JSON.stringify(
-    await database.unsafe(`explain (format json) ${bulk.text}`, bulk.values)
-  );
-  expect(bulkPlan).toContain("mark_live_word_mark_folded_trgm_idx");
-  expect(singularExact).toContain("mark_word_mark_singular_idx");
-  expect(singularLivePartial).toContain("mark_live_word_mark_folded_trgm_idx");
-  expect(singularLivePartial).toContain("mark_live_word_mark_singular_trgm_idx");
-  const singularBulk = buildBulkCheckQuery({
-    queries: [{ id: "plan", query: "needles 042400" }],
-    singular: true,
-    type: "all",
-  });
-  const singularBulkPlan = JSON.stringify(
-    await database.unsafe(`explain (format json) ${singularBulk.text}`, singularBulk.values)
-  );
-  expect(singularBulkPlan).toContain("mark_live_word_mark_singular_trgm_idx");
-  expect(wildcard).toContain("mark_word_mark_normalized_trgm_idx");
-}, 60_000);
+});

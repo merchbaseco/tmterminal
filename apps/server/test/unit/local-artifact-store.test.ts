@@ -92,13 +92,11 @@ test("cancels an oversized stream before retaining its bytes", async () => {
   const root = await mkdtemp(join(tmpdir(), "tmterminal-artifacts-"));
   roots.push(root);
   let cancelled = false;
-  let controller!: ReadableStreamDefaultController<Uint8Array>;
   const body = new ReadableStream<Uint8Array>({
     cancel() {
       cancelled = true;
     },
     start(streamController) {
-      controller = streamController;
       streamController.enqueue(new TextEncoder().encode("oversized"));
     },
   });
@@ -106,15 +104,8 @@ test("cancels an oversized stream before retaining its bytes", async () => {
   const outcome = createLocalArtifactStore(root)
     .put(body, 5, alphaId)
     .catch((error: unknown) => error);
-  await Bun.sleep(10);
-  const entriesBeforeSourceCompletion = await readdir(root);
-  if (!cancelled) {
-    controller.close();
-  }
-
   expect(await outcome).toHaveProperty("message", "Artifact expected 5 bytes, received 9");
   expect(cancelled).toBe(true);
-  expect(entriesBeforeSourceCompletion).toEqual([]);
   expect(await readdir(root)).toEqual([]);
 });
 

@@ -376,7 +376,7 @@ test("refreshes screening when pinned bulk results conflict", async () => {
     },
     search: (input) =>
       input.expectedDataVersion === "7"
-        ? Promise.reject({ data: { code: "CONFLICT" } })
+        ? Promise.reject(Object.assign(new Error("conflict"), { data: { code: "CONFLICT" } }))
         : Promise.resolve({
             items: [{ ...trademark, match: "exact" as const }],
             limit: 25,

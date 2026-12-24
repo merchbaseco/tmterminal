@@ -10,6 +10,17 @@ import {
 const fixture = await Bun.file(new URL("../fixtures/odp-product.json", import.meta.url)).json();
 const downloadIdentity = { filename: "apc240925.zip", product: "TRTDXFAP" };
 
+async function rejection(request: Promise<unknown>) {
+  const error = await request.then(
+    () => new Error("expected request rejection"),
+    (cause: unknown) => cause
+  );
+  if (error instanceof SourceHttpError) {
+    return error;
+  }
+  throw error;
+}
+
 test("maps the official ODP product shape to data artifacts", async () => {
   const catalog = createOdpSourceCatalog({
     apiKey: "test-key",
@@ -49,19 +60,15 @@ test("retains only sanitized response state from a rejected request", async () =
       ),
   });
 
-  try {
-    await catalog.discover("TRTDXFAP");
-    throw new Error("expected request rejection");
-  } catch (error) {
-    expect(error).toBeInstanceOf(SourceHttpError);
-    expect((error as SourceHttpError).phase).toBe("catalog");
-    expect((error as SourceHttpError).responseState).toEqual({
-      contentType: "application/json",
-      requestId: "request-123",
-      status: 403,
-    });
-    expect(JSON.stringify(error)).not.toContain("must-not-be-persisted");
-  }
+  const error = await rejection(catalog.discover("TRTDXFAP"));
+
+  expect(error.phase).toBe("catalog");
+  expect(error.responseState).toEqual({
+    contentType: "application/json",
+    requestId: "request-123",
+    status: 403,
+  });
+  expect(JSON.stringify(error)).not.toContain("must-not-be-persisted");
 });
 
 test("classifies request timeouts as retryable transport failures", async () => {
@@ -178,20 +185,16 @@ test("normalizes a bounded download-redirect quota response", async () => {
       ),
   });
 
-  try {
-    await catalog.download(downloadIdentity);
-    throw new Error("expected request rejection");
-  } catch (error) {
-    expect(error).toBeInstanceOf(SourceHttpError);
-    expect((error as SourceHttpError).phase).toBe("download-redirect");
-    expect((error as SourceHttpError).responseState).toEqual({
-      contentType: "application/json",
-      providerRequestCount: 15,
-      retryAfterSeconds: 604_800,
-      status: 429,
-    });
-    expect(JSON.stringify(error)).not.toContain(providerMessage);
-  }
+  const error = await rejection(catalog.download(downloadIdentity));
+
+  expect(error.phase).toBe("download-redirect");
+  expect(error.responseState).toEqual({
+    contentType: "application/json",
+    providerRequestCount: 15,
+    retryAfterSeconds: 604_800,
+    status: 429,
+  });
+  expect(JSON.stringify(error)).not.toContain(providerMessage);
 });
 
 test("falls back when a download-redirect quota body is unusable", async () => {
@@ -213,13 +216,7 @@ test("falls back when a download-redirect quota body is unusable", async () => {
             })
           ),
       });
-      try {
-        await catalog.download(downloadIdentity);
-        throw new Error("expected request rejection");
-      } catch (error) {
-        expect(error).toBeInstanceOf(SourceHttpError);
-        return (error as SourceHttpError).responseState;
-      }
+      return (await rejection(catalog.download(downloadIdentity))).responseState;
     })
   );
 
@@ -244,17 +241,13 @@ test("identifies a data-origin 429 as a provider throttle", async () => {
     },
   });
 
-  try {
-    await catalog.download(downloadIdentity);
-    throw new Error("expected request rejection");
-  } catch (error) {
-    expect(error).toBeInstanceOf(SourceHttpError);
-    expect((error as SourceHttpError).phase).toBe("download-data");
-    expect((error as SourceHttpError).responseState).toEqual({
-      retryAfter: "60",
-      status: 429,
-    });
-  }
+  const error = await rejection(catalog.download(downloadIdentity));
+
+  expect(error.phase).toBe("download-data");
+  expect(error.responseState).toEqual({
+    retryAfter: "60",
+    status: 429,
+  });
 });
 
 test("rejects redirects outside the USPTO data origin without forwarding the credential", async () => {

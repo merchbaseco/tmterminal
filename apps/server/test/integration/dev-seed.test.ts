@@ -20,7 +20,7 @@ if (!databaseUrl) {
 const database = postgres(databaseUrl, { max: 2, prepare: false });
 const developerAccountId = "11111111-1111-4111-8111-111111111111";
 const developerUserId = "mbu_local_developer";
-const options = { ...defaultSeedOptions, markCount: 40, now: new Date() };
+const options = { ...defaultSeedOptions, markCount: 40, now: new Date("2026-12-01T12:00:00Z") };
 
 async function countRows() {
   const [counts] = await database<[Record<string, number>]>`
@@ -88,7 +88,10 @@ test("a re-run refreshes the dataset instead of duplicating it", async () => {
   expect(first.mark).toBe(options.markCount);
   expect(first.artifact).toBeGreaterThan(0);
 
-  await writeDevSeedPlan(database, buildDevSeedPlan({ ...options, now: new Date() }));
+  await writeDevSeedPlan(
+    database,
+    buildDevSeedPlan({ ...options, now: new Date(options.now.getTime() + 60_000) })
+  );
 
   expect(await countRows()).toEqual(first);
 });

@@ -119,6 +119,25 @@ export function streamTrademarkProjections(options: {
       validatedXml.destroy();
       reject(error instanceof Error ? error : new Error(String(error)));
     };
+    const complete = () => {
+      if (!failed) {
+        resolve({
+          appliedRecordCount,
+          firstError,
+          materialChangeCount,
+          physicalRecordCount,
+          projectedMarkCount,
+          unresolvedRecordCount,
+        });
+      }
+    };
+    const recordBatch = (result: Awaited<ReturnType<typeof options.onBatch>>) => {
+      appliedRecordCount += result.appliedRecordCount;
+      firstError ??= result.firstError;
+      materialChangeCount += result.materialChangeCount;
+      unresolvedRecordCount += result.unresolvedRecordCount;
+      parser.resume();
+    };
     const flush = () => {
       if (pending.length === 0) {
         return;
@@ -126,15 +145,7 @@ export function streamTrademarkProjections(options: {
       const batch = pending;
       pending = [];
       parser.pause();
-      writes = writes
-        .then(() => options.onBatch(batch))
-        .then((result) => {
-          appliedRecordCount += result.appliedRecordCount;
-          firstError ??= result.firstError;
-          materialChangeCount += result.materialChangeCount;
-          unresolvedRecordCount += result.unresolvedRecordCount;
-          parser.resume();
-        });
+      writes = writes.then(() => options.onBatch(batch)).then(recordBatch);
       writes.catch(fail);
     };
     const projectCaseFile = (value: unknown) => {
@@ -207,20 +218,7 @@ export function streamTrademarkProjections(options: {
         return;
       }
       flush();
-      writes
-        .then(() => {
-          if (!failed) {
-            resolve({
-              appliedRecordCount,
-              firstError,
-              materialChangeCount,
-              physicalRecordCount,
-              projectedMarkCount,
-              unresolvedRecordCount,
-            });
-          }
-        })
-        .catch(fail);
+      writes.then(complete).catch(fail);
     });
   });
 }
@@ -374,6 +372,7 @@ function projectRecord(value: unknown, coordinate: SourceCoordinate): TrademarkP
   }
   const projectedClasses = classes.flatMap((item) => {
     const internationalCodes = optionalScalars(item["international-code"], "international-code");
+    // WARNING: before 1973-09-01 a primary-code is an old US class, where 025 is locks and safes.
     const primaryClassFallback =
       internationalCodes.length === 0 &&
       filingDate !== null &&

@@ -13,7 +13,11 @@ const host = process.env.TMTERMINAL_HOST ?? "0.0.0.0";
 await server.listen({ host, port });
 
 for (const signal of ["SIGINT", "SIGTERM"] as const) {
-  process.once(signal, () => {
-    server.close().finally(() => process.exit(0));
+  process.once(signal, async () => {
+    try {
+      await server.close();
+    } finally {
+      process.exit(0);
+    }
   });
 }

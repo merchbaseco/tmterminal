@@ -72,6 +72,7 @@ export function registerTmterminalMcpRoutes(
   });
 }
 
+// WARNING: clients are set up with either address. Dropping one signs them out (2026-10-30).
 function resourceUrlForHost(host: string | undefined, fallback: string) {
   if (host === "tmterminal.merchbase.co" || host === "tmterminal-api.merchbase.co") {
     return `https://${host}/mcp`;
@@ -124,23 +125,30 @@ async function handleMcpRequest(
     merchbaseUserId: authentication.merchbaseUserId,
   });
   const server = createTmterminalMcpServer(source);
+  // WARNING: the SDK's Node transport doesn't work under Bun.
   const transport = new WebStandardStreamableHTTPServerTransport({ sessionIdGenerator: undefined });
   const webRequest = toWebRequest(request);
   setMcpCorsHeaders(reply, origin);
 
   let closed = false;
-  const close = () => {
+  const close = async () => {
     if (closed) {
       return;
     }
     closed = true;
-    Promise.allSettled([transport.close(), server.close()]).then(() => undefined);
+    await Promise.allSettled([transport.close(), server.close()]);
   };
   reply.raw.once("close", close);
+  // oxlint-disable-next-line unicorn/prefer-add-event-listener -- the SDK's transport is not an EventTarget
   transport.onclose = () => {
     if (!closed) {
       closed = true;
-      server.close().catch(() => undefined);
+      server.close().catch((error: unknown) => {
+        console.error(
+          "Trademark Terminal MCP connection did not close.",
+          error instanceof Error ? error.name : "UnknownError"
+        );
+      });
     }
   };
 

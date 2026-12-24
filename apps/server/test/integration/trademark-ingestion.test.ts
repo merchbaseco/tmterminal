@@ -476,12 +476,9 @@ test("discovery HTTP 429 without retry-after header backs off for 60 seconds", a
   expect(worker?.currentError).toMatch(discoveryBackoffTimestampPattern);
   const match = worker?.currentError?.match(discoveryBackoffParsePattern);
   expect(match).toBeTruthy();
-  const timestamp = match?.[1];
-  if (timestamp) {
-    const backoffUntil = new Date(timestamp);
-    expect(backoffUntil.getTime() - now.getTime()).toBeGreaterThanOrEqual(59_000);
-    expect(backoffUntil.getTime() - now.getTime()).toBeLessThanOrEqual(61_000);
-  }
+  const backoffMs = Date.parse(match?.[1] ?? "") - now.getTime();
+  expect(backoffMs).toBeGreaterThanOrEqual(59_000);
+  expect(backoffMs).toBeLessThanOrEqual(61_000);
 });
 
 test("discovery HTTP 429 with retry-after header respects provider timing", async () => {
@@ -507,12 +504,9 @@ test("discovery HTTP 429 with retry-after header respects provider timing", asyn
   `;
   const match = worker?.currentError?.match(discoveryBackoffParsePattern);
   expect(match).toBeTruthy();
-  const timestamp = match?.[1];
-  if (timestamp) {
-    const backoffUntil = new Date(timestamp);
-    expect(backoffUntil.getTime() - now.getTime()).toBeGreaterThanOrEqual(119_000);
-    expect(backoffUntil.getTime() - now.getTime()).toBeLessThanOrEqual(121_000);
-  }
+  const backoffMs = Date.parse(match?.[1] ?? "") - now.getTime();
+  expect(backoffMs).toBeGreaterThanOrEqual(119_000);
+  expect(backoffMs).toBeLessThanOrEqual(121_000);
 });
 
 test("discovery HTTP 503 backs off and does not stop worker", async () => {
@@ -1054,9 +1048,9 @@ test("newer trademark knowledge wins and an equal-date conflict is explicit", as
     wordMark: "CONFLICT",
   });
 
-  for (const item of [older, newer, stale]) {
-    await database.begin((transaction) => applyTrademarkBatch(transaction, [item], now));
-  }
+  await database.begin((transaction) => applyTrademarkBatch(transaction, [older], now));
+  await database.begin((transaction) => applyTrademarkBatch(transaction, [newer], now));
+  await database.begin((transaction) => applyTrademarkBatch(transaction, [stale], now));
   const conflictResult = await database.begin((transaction) =>
     applyTrademarkBatch(transaction, [conflict], now)
   );
@@ -1469,6 +1463,7 @@ test("a republished applied file is re-downloaded at the next content revision",
   `;
   const notices: string[] = [];
   const writeNotice = console.info;
+  // oxlint-disable-next-line landmines/no-test-doubles -- the notice in the log is the behavior under test
   console.info = (message?: unknown, ...rest: unknown[]) => {
     notices.push([message, ...rest].map(String).join(" "));
   };
@@ -1638,6 +1633,7 @@ test("an unapplied file takes a changed catalog identity without a new content r
   const blockedBytes = Buffer.byteLength("apc260931.zip");
   const notices: string[] = [];
   const writeNotice = console.info;
+  // oxlint-disable-next-line landmines/no-test-doubles -- the notice in the log is the behavior under test
   console.info = (message?: unknown, ...rest: unknown[]) => {
     notices.push([message, ...rest].map(String).join(" "));
   };

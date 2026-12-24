@@ -3,7 +3,7 @@ import type { IncomingHttpHeaders } from "node:http";
 import { ServiceAccessError } from "@merchbaseco/access";
 
 const loopbackHost = /^(?:127\.0\.0\.1|localhost|\[::1\])(?::\d{1,5})?$/;
-const mcpHosts = ["tmterminal.merchbase.co", "tmterminal-api.merchbase.co"];
+const mcpHosts = new Set(["tmterminal.merchbase.co", "tmterminal-api.merchbase.co"]);
 const mcpPaths = new Set([
   "/mcp",
   "/.well-known/oauth-protected-resource",
@@ -19,7 +19,7 @@ export const requestSurface = (
   path?: string
 ) => {
   const { host } = headers;
-  if (host && isMcpPath(path) && mcpHosts.includes(host)) {
+  if (host && isMcpPath(path) && mcpHosts.has(host)) {
     return "api";
   }
   if (development && host && loopbackHost.test(host)) {

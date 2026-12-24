@@ -19,7 +19,7 @@ export async function bakeRevision(revision: string, outputPath: string): Promis
 }
 
 if (import.meta.main) {
-  const [, , revision, outputPath] = process.argv;
+  const [revision, outputPath] = process.argv.slice(2);
   if (!(revision && outputPath)) {
     throw new Error("usage: bake-revision.ts <revision> <output-path>");
   }
