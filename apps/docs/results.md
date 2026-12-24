@@ -18,7 +18,7 @@ Dead marks stay in the catalog. They show abandoned, cancelled, and expired clai
 ## Mark type
 
 - **Text** claims standard characters.
-- **Design** protects a specific visual design.
+- **Design** protects a drawing. Many designs contain words, so a check limited to Text can miss a word that is trademarked inside one. Leave Type on All to see them.
 - **Typeset** is an older filing label from before the USPTO consistently used standard-character designation.
 
 ## Identities

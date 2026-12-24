@@ -8,7 +8,7 @@ title: Status
 
 Search stays available while newer files are processed. A pending file is not a reason the catalog is empty. Ingestion never gates reads.
 
-Public status does not list individual source errors. Operator Needs Attention is a different page, for operators.
+Individual file problems show only to operators.
 
 If you page through a long result set, keep the `dataVersion` from the first page. A `CONFLICT` means live data changed. Start again at offset zero.
 

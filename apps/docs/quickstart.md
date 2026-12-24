@@ -27,7 +27,7 @@ The same Search Query from a client:
 ::: code-group
 
 ```sh [CLI]
-bun add --global @tmterminal/cli
+bun add --global @tmterminal/cli@6.0.0
 tt auth set
 tt search "TERMINAL CLUB" --status live
 ```

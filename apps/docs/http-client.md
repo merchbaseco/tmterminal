@@ -9,8 +9,10 @@ title: HTTP client
 ## Install
 
 ```sh
-bun add @tmterminal/http-client
+bun add @tmterminal/http-client@6.0.0
 ```
+
+`6.0.0` is the last npm release. It still works and gets no updates.
 
 ## First request
 
@@ -56,7 +58,7 @@ const counts = await client.trademarks.bulkCheck({
 
 Filtering, sorting, count, and offset happen on the server. Paged responses include `meta.dataVersion`. Pass it back as `expectedDataVersion`. A material live-data change returns `CONFLICT`.
 
-Authorization, pagination, and error codes live in the [package README](https://github.com/merchbaseco/tmterminal/blob/main/packages/http-client/README.md) and the [HTTP API reference](https://github.com/merchbaseco/tmterminal/blob/main/docs/reference/http-api.md).
+Authorization, pagination, and error codes live in the [package README](https://github.com/merchbaseco/tmterminal/blob/main/packages/http-client/README.md).
 
 ## What's next
 

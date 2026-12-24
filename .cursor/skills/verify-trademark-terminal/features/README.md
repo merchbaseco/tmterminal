@@ -2,7 +2,7 @@
 
 This directory is the maintained source for verifying user-facing website behavior. Read the index before driving the app, then use the matching feature file as the recipe.
 
-`app-feature-verification` in `AGENTS.md` means: run one happy path and the riskiest adjacent path from this map for the change under test. A component test is not a substitute.
+For each change, run one happy path and the riskiest adjacent path from this map for the change under test. A component test is not a substitute.
 
 ## Baseline preconditions
 

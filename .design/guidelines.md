@@ -148,13 +148,9 @@ field instead of inverting it. Illustration beyond the mark is deferred.
   quiet neutral fill, while counts stay in compact lozenges. The column header
   uses a lighter tonal step before the unfilled data rows. Real issues expand
   inline above the rows.
-- Account keeps API access as its primary document, then presents search
+- Account links to the Merchbase Account Center for API keys, then presents search
   preferences as a conventional settings list inside the same bounded ledger
-  language as search results. The API key ledger begins with the same quiet
-  tonal header strip, while destructive actions sit within their row instead
-  of owning a separate structural column. Key records use compact utility labels
-  and measured column rules to distinguish credential data from explanatory
-  settings copy without adding a second typeface. Each divider-separated
+  language as search results. Each divider-separated
   preference row pairs a label and short
   explanation with one full-height rectilinear selector cell on the right. Quiet
   tonal strips group match qualification separately from result presentation
@@ -164,8 +160,7 @@ field instead of inverting it. Illustration beyond the mark is deferred.
   rails and shared selector spine stay aligned across every row without turning
   the settings into a card grid.
 - The empty search masthead fills the brand state and leaves the layout once a
-  query is active. Signed out it carries no additional sign-in copy; the gate
-  appears only as the Clerk modal after a search is submitted.
+  query is active. Signed out it carries no additional sign-in copy.
 - Search controls remain prominent and aligned.
 - The empty-search masthead and legal footer use whitespace rather than
   separator rules.
@@ -201,5 +196,5 @@ field instead of inverting it. Illustration beyond the mark is deferred.
 - gradients, glass, shadows, grain, or decorative empty states;
 - inconsistent navigation capitalization;
 - tiny operator text or raw internal identifiers as primary labels;
-- annual/daily source columns or corpus terminology;
+- yearly or daily source columns;
 - motion without a clear state or orientation benefit.

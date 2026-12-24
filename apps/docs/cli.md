@@ -11,9 +11,11 @@ Requires Bun 1.3.5 or newer.
 ## Install
 
 ```sh
-bun add --global @tmterminal/cli
+bun add --global @tmterminal/cli@6.0.0
 tt auth set
 ```
+
+`6.0.0` is the last npm release. It still works and gets no updates. The [package README](https://github.com/merchbaseco/tmterminal/blob/main/packages/cli/README.md) shows how to build the current one.
 
 Non-interactive:
 
@@ -21,7 +23,7 @@ Non-interactive:
 printf '%s' "$MERCHBASE_API_KEY" | tt auth set --stdin
 ```
 
-Credential precedence is `MERCHBASE_API_KEY`, then the shared macOS Keychain item (`co.merchbase.cli` / `api-key`). Base URL precedence is `--base-url`, then `TMTERMINAL_BASE_URL`, then `https://tmterminal.merchbase.co`. An invalid selected credential fails. There is no fallback to another source.
+Credential precedence is `MERCHBASE_API_KEY`, then the shared macOS Keychain item (`co.merchbase.cli` / `api-key`). Base URL precedence is `--base-url`, then `TMTERMINAL_BASE_URL`, then `https://tmterminal-api.merchbase.co`. An invalid selected credential fails. There is no fallback to another source.
 
 ## First request
 
@@ -64,7 +66,7 @@ tt bulk-check --stdin [--type all|design|typeset|text|other] [--no-singular]
 
 Success exits `0`. Failure exits `1`. `tt --help` and `tt --version` are human-readable exceptions.
 
-Flags, envelopes, and errors in detail live in the [package README](https://github.com/merchbaseco/tmterminal/blob/main/packages/cli/README.md) and the [CLI reference](https://github.com/merchbaseco/tmterminal/blob/main/docs/reference/cli.md).
+Flags, envelopes, and errors in detail live in the [package README](https://github.com/merchbaseco/tmterminal/blob/main/packages/cli/README.md).
 
 ## What's next
 

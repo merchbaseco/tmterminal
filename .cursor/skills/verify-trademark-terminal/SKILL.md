@@ -1,13 +1,13 @@
 ---
 name: verify-trademark-terminal
-description: Drive Trademark Terminal the way a seller does — signed-in website search, check text, bulk check, mark detail, and public Status — and capture proof. Use when verifying website or search-surface changes, or when a task asks for app-feature-verification / browser acceptance.
+description: Drive Trademark Terminal the way a seller does — signed-in website search, check text, bulk check, mark detail, and Status — and capture proof. Use when verifying website or search-surface changes, or when a task asks for app-feature-verification / browser acceptance.
 ---
 
 # Verify Trademark Terminal
 
 Read this cold. Drive the real website. Do not treat a Happy-DOM component test as browser proof.
 
-Primary surface: the authenticated Vite website. Secondary surfaces: public Status and Help (no session), JSON CLI `tt` (API key; skip unless a key is already present), HTTP `/api`. There is no Playwright suite.
+Primary surface: the authenticated Vite website. Secondary surfaces: Status and Docs (open locally; behind sign-in in production), JSON CLI `tt` (API key; skip unless a key is already present), HTTP `/api`. There is no Playwright suite.
 
 ## Launch
 
@@ -47,7 +47,7 @@ Use the Cloud Agent `computerUse` subagent (or an equivalent browser) against `h
 | Handle | What it is |
 | --- | --- |
 | `Trademark Terminal home` | Home / Search Marks |
-| Primary nav `Search`, `Status`, `Help`, `Account` | Signed-in top bar (desktop ≥ 48rem) |
+| Primary nav `Search`, `Status`, `Docs`, `Account` | Signed-in top bar (desktop ≥ 48rem) |
 | `Menu` | Mobile nav |
 | `Search mode` nav: `Search marks`, `Check text`, `Bulk check` | Tool switcher on the empty composer |
 | `#query-field` label `Search trademarks` | Search Marks field; placeholder `Search a word mark` |

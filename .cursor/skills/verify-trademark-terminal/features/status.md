@@ -32,4 +32,4 @@ Preconditions:
 - Public Status is aggregate. No mark records, source errors, or repair details in the anonymous view.
 - A failed or stale worker on a seeded Cloud database does not mean search is empty.
 - `Not downloaded · Covered by newer source data` is a covered file, not an active issue.
-- Do not run Repair from this recipe. Repair is an operator action with its own operations doc.
+- Do not run Repair from this recipe. Repairs are in `docs/operations/deployment.md`.

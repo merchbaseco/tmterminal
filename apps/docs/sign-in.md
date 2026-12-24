@@ -8,9 +8,9 @@ Every data procedure needs a Cloudflare browser session, OAuth token, or a suite
 
 ## Website
 
-Open [tmterminal.merchbase.co](https://tmterminal.merchbase.co/search) and sign in. You can compose a Search Query while signed out. Submitting starts Cloudflare sign-in, keeps the query, and runs it after authentication.
+Open [tmterminal.merchbase.co](https://tmterminal.merchbase.co/search) and sign in. The whole site needs it, including [Status](/status) and these docs.
 
-Search defaults live on [Account](https://tmterminal.merchbase.co/account). [Status](/status) and these docs stay readable while signed out.
+Search defaults live on [Account](https://tmterminal.merchbase.co/account).
 
 ## API keys
 
@@ -27,7 +27,7 @@ Hosted MCP does not accept API keys. It uses Cloudflare Access OAuth. See [MCP](
 | Job | Session | API key |
 | --- | --- | --- |
 | Search, get, screen, match | Yes | Yes |
-| Account identity and public status | Yes | Yes |
+| Account identity and status totals | Yes | Yes |
 | Search defaults | Yes | No |
 | Operator source pages | Operator session | No |
 | Hosted MCP | OAuth only | No |
