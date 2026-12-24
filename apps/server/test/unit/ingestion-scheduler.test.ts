@@ -102,7 +102,11 @@ test("reports a failure, keeps the loop running, and stays unready until a retry
   await flushPromises();
   expect(settled).toBe(false);
 
-  jest.advanceTimersByTime(10_000);
+  jest.advanceTimersByTime(9999);
+  await flushPromises();
+  expect(attempts).toBe(1);
+
+  jest.advanceTimersByTime(1);
   await flushPromises();
   expect(await ready).toEqual({ ok: true });
   await scheduler.stop();
