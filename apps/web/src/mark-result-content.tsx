@@ -8,6 +8,7 @@ import { type HighlightTone, highlightToneStyles } from "./highlight-tones.ts";
 interface MarkResult {
   internationalClasses: string[];
   owner: string | null;
+  respelling?: string | null;
   serialNumber: string;
   status: "dead" | "live" | "unknown";
   statusDate: string | null;
@@ -90,6 +91,11 @@ export function MarkResultContent({
             <p className="text-muted-foreground m-0 shrink-0 text-sm font-medium">{contextLabel}</p>
           ) : null}
         </div>
+        {item.respelling ? (
+          <p className="text-muted-foreground m-0 text-sm font-medium text-pretty">
+            USPTO respelling: {item.respelling}
+          </p>
+        ) : null}
         <p className="text-muted-foreground m-0 flex min-w-0 flex-wrap gap-x-[0.55rem] text-base min-[48rem]:flex-nowrap min-[48rem]:overflow-hidden min-[48rem]:whitespace-nowrap [&>span:first-child]:min-w-0 min-[48rem]:[&>span:first-child]:overflow-hidden min-[48rem]:[&>span:first-child]:text-ellipsis min-[48rem]:[&>span:last-child]:min-w-0 min-[48rem]:[&>span:last-child]:overflow-hidden min-[48rem]:[&>span:last-child]:text-ellipsis min-[48rem]:[&>span:not(:first-child):not(:last-child)]:shrink-0 [&>span:not(:last-child)]:after:ml-[0.55rem] [&>span:not(:last-child)]:after:content-['·']">
           <span>{item.owner ?? "Owner unavailable"}</span>
           <span>{typeLabels[item.type]}</span>

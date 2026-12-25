@@ -34,17 +34,13 @@ export async function screenTexts(
 }
 
 function uniqueTrademarks(matches: MatchTextsResult["texts"][number]["matches"]) {
-  const trademarks: ScreenedMark[] = [];
-  const serialNumbers = new Set<string>();
+  const trademarks = new Map<string, ScreenedMark>();
 
-  for (const match of matches) {
-    for (const trademark of match.trademarks) {
-      if (!serialNumbers.has(trademark.serialNumber)) {
-        serialNumbers.add(trademark.serialNumber);
-        trademarks.push(trademark);
-      }
+  for (const trademark of matches.flatMap((match) => match.trademarks)) {
+    if (!trademarks.has(trademark.serialNumber) || trademark.respelling === null) {
+      trademarks.set(trademark.serialNumber, trademark);
     }
   }
 
-  return trademarks;
+  return [...trademarks.values()];
 }

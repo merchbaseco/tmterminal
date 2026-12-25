@@ -68,7 +68,7 @@ export interface MarkPage {
 }
 
 export interface SearchPage extends Omit<MarkPage, "items" | "limit"> {
-  items: Array<MarkSummary & { match: "exact" | "partial" }>;
+  items: Array<MarkSummary & { match: "exact" | "partial"; respelling: string | null }>;
   limit: SearchPageSize;
   liveMatchCounts: {
     exact: number;
@@ -93,6 +93,7 @@ export interface MatchTextsInput {
 
 export interface ScreenedMark extends MarkSummary {
   markDrawingCode: string | null;
+  respelling: string | null;
 }
 
 export interface MatchTextsResult {

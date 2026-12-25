@@ -1,11 +1,7 @@
-const unicodeWordTokens = /[\p{Letter}\p{Mark}\p{Number}]+/gu;
+import { textTokens } from "./text-matching.ts";
 
 export function splitSearchTerms(query: string) {
-  const normalized = query.normalize("NFKC");
-  const tokens = Array.from(normalized.matchAll(unicodeWordTokens), (match) => ({
-    end: match.index + match[0].length,
-    start: match.index,
-  }));
+  const tokens = textTokens(query);
   const terms: string[] = [];
   const { length: tokenCount } = tokens;
 
@@ -13,7 +9,7 @@ export function splitSearchTerms(query: string) {
     for (const [index, first] of tokens.slice(0, tokenCount - length + 1).entries()) {
       const last = tokens[index + length - 1];
       if (last) {
-        terms.push(normalized.slice(first.start, last.end));
+        terms.push(query.slice(first.start, last.end));
       }
     }
   }

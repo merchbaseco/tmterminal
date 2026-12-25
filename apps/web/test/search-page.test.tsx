@@ -101,6 +101,7 @@ function resultPage(offset: number, count: number, total: number): SearchPageRes
       match: index === 0 && offset === 0 ? "exact" : "partial",
       owner: "TERMINAL GOODS LLC",
       registrationNumber: String(7_000_001 + offset + index),
+      respelling: null,
       serialNumber: String(70_000_001 + offset + index),
       sourceTransactionDate: "2026-07-10",
       status: "live",

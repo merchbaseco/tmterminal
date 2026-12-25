@@ -31,6 +31,9 @@ Things that look odd and are deliberate. Outside systems' own quirks are in [pro
 - **The singular rules belong to Factory** (`tm_forms.py`). A parity test holds the two together.
   Change them there first.
 - **Serial and registration numbers are identities,** never search terms.
+- **An unclear USPTO status counts as a hit,** labelled `unknown`. The `live` filter means "not dead".
+- **Signs, accents and apostrophes are ignored; `&` is not "and"** and joined words stay apart
+  (DOG MOM doesn't match "dogmom"). Text made only of symbols matches itself.
 - **Zero matches means "nothing in this catalog",** not that a phrase is safe. Callers decide.
 
 ## Access

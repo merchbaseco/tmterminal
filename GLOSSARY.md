@@ -9,9 +9,9 @@ Words that mean something specific here. Use them in code, tickets and prose.
 - **Wildcard**: `*` stands for any text. Punctuation counts, unlike in the other two.
 - **Exact**: the mark equals the query. **Partial**: the mark contains it.
 - **Singular**: plural words also match their singular, on both sides.
-- **Screen** (Check Text on the website): which live marks appear in a text. Each mark once per text.
+- **Screen** (Check Text on the website): which marks that aren't dead appear in a text. Each mark once per text.
 - **Text Match**: the same with positions, as JavaScript string offsets. HTTP `match` only.
-- **Bulk Check**: live exact and partial counts for each of many phrases. It reports; it never calls a
+- **Bulk Check**: exact and partial counts of marks that aren't dead for each of many phrases. It reports; it never calls a
   phrase safe.
 - **Data Version**: a number that changes when visible data changes, so paging can notice.
 

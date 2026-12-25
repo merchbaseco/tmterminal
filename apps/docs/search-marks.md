@@ -12,7 +12,9 @@ Open [Search](https://tmterminal.merchbase.co/search). Once results show, **Mode
 tt search "TERMINAL CLUB" --status live
 ```
 
-Multi, Split, Bulk Check, and text screening ignore punctuation. Apostrophes are dropped, so `it's fine` finds both IT'S FINE and ITS FINE. Other punctuation, including `%`, `&`, and `-`, separates words, so `rock-n-roll` finds ROCK N ROLL. Symbols such as `♥` and `+` still count. Wildcard keeps punctuation literal.
+Multi, Split, Bulk Check, and text screening ignore punctuation. Apostrophes are dropped, so `it's fine` finds both IT'S FINE and ITS FINE. Other punctuation, including `%`, `&`, and `-`, separates words, so `rock-n-roll` finds ROCK N ROLL. Signs and symbols such as `™`, `®`, `$`, `+` and `♥` are ignored too, and so are accents: `cafe` finds CAFÉ. A Multi or Bulk Check query made only of symbols finds the mark that is exactly those symbols; Split and text screening need at least one letter or number. Wildcard keeps all of these literal.
+
+The USPTO files some marks with a respelling, such as SERGEANT for SARGENT. A search for the exact respelling finds the mark and shows the respelling beside it. In the API it is `respelling`, and `null` when the mark's own words matched. Wildcard skips respellings.
 
 ## Multi
 
@@ -40,7 +42,7 @@ Use `*` for unknown text inside a word mark, such as `IN * WE TRUST`. Other punc
 
 ## Filters
 
-Status (live, dead, or all), mark type (design, typeset, text, or other), registration, and sort apply to the whole result set before pagination. The website and the API share those controls.
+Status (live, dead, or all; live includes marks whose status is [unknown](/results#live-and-dead)), mark type (design, typeset, text, or other), registration, and sort apply to the whole result set before pagination. The website and the API share those controls.
 
 ## What's next
 

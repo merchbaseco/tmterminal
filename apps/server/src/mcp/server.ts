@@ -21,7 +21,7 @@ export const TMTERMINAL_MCP_TOOL_NAMES = [
 
 export const TMTERMINAL_MCP_INSTRUCTIONS = [
   "Use get for an exact serial or registration identity, search to investigate a word or phrase, and screen to check complete listing text.",
-  "Screen returns each matching live trademark once per text; pass texts to screen up to 100 named texts in one call. Screen also matches singulars unless singular is false. Source-text positions remain a website and HTTP concern.",
+  "Screen returns each matching trademark that is not dead once per text; pass texts to screen up to 100 named texts in one call. Screen also matches singulars unless singular is false. Source-text positions remain a website and HTTP concern.",
   "Search returns one page. For continuation, pass meta.dataVersion as expectedDataVersion; restart at offset zero after CONFLICT.",
   "Treat results as trademark evidence, never as a safety verdict or legal advice.",
 ].join("\n");
@@ -44,7 +44,7 @@ const tools = {
   tmterminal_screen: {
     annotations: readOnlyAnnotations,
     description:
-      "Screen complete listing text against live word marks. Pass text for one document, or texts with up to 100 {id, text} items (ids unique) to screen several in one call. One text returns trademarks: each matching trademark once. Texts returns texts: [{id, trademarks}] in input order, each matching trademark once per text. Every contiguous word span is compared as a whole word mark, ignoring case, compatibility forms, and punctuation: apostrophes are dropped (it's matches ITS) and other punctuation separates words. With singular (default true), plural words also match singular marks on both sides: kitten nuggets matches KITTEN NUGGET, milk and cookies matches MILK AND COOKIE. Returns no source-text positions; failures return a stable Trademark Terminal error.",
+      "Screen complete listing text against word marks that are live, or whose USPTO status is unclear (status unknown). Pass text for one document, or texts with up to 100 {id, text} items (ids unique) to screen several in one call. One text returns trademarks: each matching trademark once. Texts returns texts: [{id, trademarks}] in input order, each matching trademark once per text. Every contiguous word span is compared as a whole word mark, ignoring case, accents, symbols (™, ®, $, ♥), and punctuation: apostrophes are dropped (it's matches ITS) and other punctuation separates words. With singular (default true), plural words also match singular marks on both sides: kitten nuggets matches KITTEN NUGGET, milk and cookies matches MILK AND COOKIE. When only the USPTO's own respelling of a mark matched, respelling holds it (SERGEANT for SARGENT); otherwise it is null. Returns no source-text positions; failures return a stable Trademark Terminal error.",
     inputSchema: screenInputSchema,
     title: "Screen listing text",
   },

@@ -9,6 +9,7 @@ import type { SearchPreferences } from "./search-preferences.ts";
 export interface TrademarkResultItem {
   internationalClasses: string[];
   owner: string | null;
+  respelling?: string | null;
   serialNumber: string;
   status: "dead" | "live" | "unknown";
   statusDate: string | null;

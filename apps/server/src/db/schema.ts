@@ -19,7 +19,7 @@ import {
 
 import { defaultSearchPreferences, type SearchPreferences } from "../account-preferences.ts";
 import { markSearchStatusSql } from "../search/status-policy.ts";
-import { foldedMatchKeySql, matchKeySql } from "./match-keys.ts";
+import { foldedMatchKeySql, matchKeySql, respellingRowSql } from "./match-keys.ts";
 
 export const sourceArtifactDownloadState = pgEnum("source_artifact_download_state_v2", [
   "pending",
@@ -219,22 +219,22 @@ export const mark = pgTable(
     ),
     index("mark_live_word_mark_exact_idx")
       .using("hash", table.wordMarkNormalized)
-      .where(sql`${table.searchStatus} = 'live'`),
+      .where(sql`${table.searchStatus} <> 'dead'`),
     index("mark_live_word_mark_folded_idx")
       .using("hash", table.wordMarkFolded)
-      .where(sql`${table.searchStatus} = 'live'`),
+      .where(sql`${table.searchStatus} <> 'dead'`),
     index("mark_live_word_mark_folded_trgm_idx")
       .using("gin", sql`${table.wordMarkFolded} gin_trgm_ops`)
-      .where(sql`${table.searchStatus} = 'live'`),
+      .where(sql`${table.searchStatus} <> 'dead'`),
     index("mark_live_word_mark_singular_idx")
       .using("hash", sql.raw(matchKeySql('"word_mark_folded"', true)))
-      .where(sql`${table.searchStatus} = 'live'`),
+      .where(sql`${table.searchStatus} <> 'dead'`),
     index("mark_live_word_mark_singular_trgm_idx")
       .using("gin", sql.raw(`${matchKeySql('"word_mark_folded"', true)} gin_trgm_ops`))
-      .where(sql`${table.searchStatus} = 'live'`),
+      .where(sql`${table.searchStatus} <> 'dead'`),
     index("mark_live_word_mark_normalized_trgm_idx")
       .using("gin", sql`${table.wordMarkNormalized} gin_trgm_ops`)
-      .where(sql`${table.searchStatus} = 'live'`),
+      .where(sql`${table.searchStatus} <> 'dead'`),
   ]
 );
 
@@ -296,6 +296,12 @@ export const markGoodsServices = pgTable(
   },
   (table) => [
     primaryKey({ columns: [table.serialNumber, table.ordinal] }),
+    index("mark_respelling_idx")
+      .using("hash", sql.raw(`(${foldedMatchKeySql('"text"')})`))
+      .where(sql.raw(respellingRowSql)),
+    index("mark_respelling_singular_idx")
+      .using("hash", sql.raw(matchKeySql(foldedMatchKeySql('"text"'), true)))
+      .where(sql.raw(respellingRowSql)),
     foreignKey({
       columns: [table.serialNumber],
       foreignColumns: [mark.serialNumber],

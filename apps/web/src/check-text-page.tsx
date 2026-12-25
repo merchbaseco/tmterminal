@@ -374,7 +374,9 @@ function uniqueTrademarks(matches: TextMatch[]) {
   const bySerialNumber = new Map<string, TrademarkResultItem>();
   for (const match of matches) {
     for (const trademark of match.trademarks) {
-      bySerialNumber.set(trademark.serialNumber, trademark);
+      if (!bySerialNumber.has(trademark.serialNumber) || !trademark.respelling) {
+        bySerialNumber.set(trademark.serialNumber, trademark);
+      }
     }
   }
   return [...bySerialNumber.values()];

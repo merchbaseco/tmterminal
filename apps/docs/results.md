@@ -12,6 +12,7 @@ These follow the current USPTO status.
 
 - **Live** means the USPTO reports an active application or registration.
 - **Dead** means the record is abandoned, cancelled, or expired.
+- **Unknown** means the USPTO's status code says neither, for example a cancelled mark restored to pending. Checks and the Live filter include these, so read the record before you rely on it.
 
 Dead marks stay in the catalog. They show abandoned, cancelled, and expired claims.
 

@@ -1,7 +1,7 @@
 import type postgres from "postgres";
 
 import type { BulkCheckInput, BulkCheckResult } from "../api/contracts.ts";
-import { foldedMatchKeySql, matchKeySql } from "../db/match-keys.ts";
+import { foldedMatchKeySql, matchKeySql, respelledMarksSql } from "../db/match-keys.ts";
 import { readDataSnapshot } from "./data-snapshot.ts";
 import { markTypeSql } from "./mark-page.ts";
 
@@ -53,18 +53,28 @@ export function buildBulkCheckQuery(input: BulkCheckInput) {
         from jsonb_array_elements($1::text::jsonb) with ordinality
           as source(value, ordinality)
       ) folded_queries
+    ),
+    hits as (
+      select id, serial_number, bool_or(exact) as exact from (
+        select q.id, m.serial_number, ${markKey} = q.query_key as exact
+        from input_queries q
+        join mark m on m.search_status <> 'dead' and q.folded_query <> ''
+          and (${contains("m.word_mark_folded", "q.folded_query")}${containsKey})
+          ${typePredicate}
+        union all
+        select q.id, m.serial_number, true
+        from input_queries q
+        join ${respelledMarksSql("select query_key from input_queries where folded_query <> ''", input.singular)}
+          respelled on respelled.key = q.query_key
+        join mark m on m.serial_number = respelled.serial_number and m.search_status <> 'dead'
+          ${typePredicate}
+      ) candidates group by id, serial_number
     )
     select q.id, q.query,
-      count(m.serial_number) filter (
-        where ${markKey} = q.query_key
-      )::int as "liveExact",
-      count(m.serial_number) filter (
-        where ${markKey} <> q.query_key
-      )::int as "livePartial"
+      count(hits.serial_number) filter (where hits.exact)::int as "liveExact",
+      count(hits.serial_number) filter (where not hits.exact)::int as "livePartial"
     from input_queries q
-    left join mark m on m.search_status = 'live' and q.folded_query <> ''
-      and (${contains("m.word_mark_folded", "q.folded_query")}${containsKey})
-      ${typePredicate}
+    left join hits on hits.id = q.id
     group by q.id, q.query, q.ordinality
     order by q.ordinality`,
     values,

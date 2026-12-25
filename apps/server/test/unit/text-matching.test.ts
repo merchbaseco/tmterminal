@@ -1,6 +1,7 @@
 import { expect, test } from "bun:test";
 
-import { findTextSpans } from "../../src/search/text-matching.ts";
+import { splitSearchTerms } from "../../src/search/search-patterns.ts";
+import { candidateTextTerms, findTextSpans } from "../../src/search/text-matching.ts";
 
 test("finds every overlapping Unicode term with JavaScript UTF-16 offsets", () => {
   const text = "🐢 Cafe\u0301 Society—society";
@@ -21,11 +22,24 @@ test("finds every overlapping Unicode term with JavaScript UTF-16 offsets", () =
   ]);
 });
 
-test("normalizes compatibility characters without changing source offsets", () => {
-  const text = "ᴬ shirt";
+test("keeps ™ as a sign, so the database can drop it before it becomes the letters TM", () => {
+  expect(candidateTextTerms("Just™ Do")).toEqual(["just", "just™ do", "do"]);
+});
 
-  expect(findTextSpans(text, new Set(["a", "a shirt"]))).toEqual([
-    { end: 7, normalizedTerm: "a shirt", start: 0 },
-    { end: 1, normalizedTerm: "a", start: 0 },
-  ]);
+test("letter-like symbols never hide the word beside them", () => {
+  for (const [text, words] of [
+    ["NIKEⓇ shoes", ["nike", "shoes"]],
+    ["ⒸDISNEY", ["disney"]],
+    ["NIKEⓉⓂ", ["nike"]],
+    ["NIKE№1", ["nike", "nike№1"]],
+    ["SONY㈱", ["sony"]],
+    ["NIKE🅱SHOES", ["nike", "shoes"]],
+    ["Nⓘke", ["nⓘke"]],
+    ["🄽🄸🄺🄴", ["🄽🄸🄺🄴".toLocaleLowerCase("und")]],
+  ] as const) {
+    expect(candidateTextTerms(text)).toEqual(expect.arrayContaining([...words]));
+    expect(splitSearchTerms(text).map((term) => term.toLocaleLowerCase("und"))).toEqual(
+      expect.arrayContaining([...words])
+    );
+  }
 });

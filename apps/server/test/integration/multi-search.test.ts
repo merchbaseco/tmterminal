@@ -1146,9 +1146,15 @@ test("status and type filters apply to live Class 025 data", async () => {
     ["30000001", "live"],
     ["30000002", "live"],
     ["30000003", "live"],
+    ["30000005", "unknown"],
     ["30000006", "live"],
+    ["30000007", "unknown"],
+    ["30000008", "unknown"],
+    ["30000009", "unknown"],
+    ["30000010", "unknown"],
+    ["30000011", "unknown"],
   ]);
-  expect(live.json().result.data.total).toBe(4);
+  expect(live.json().result.data.total).toBe(10);
   expect(
     dead.json().result.data.items.map((item: { serialNumber: string }) => item.serialNumber)
   ).toEqual(["30000004"]);

@@ -17,7 +17,7 @@ test("Split terms keep apostrophes and other in-word punctuation from the source
   ]);
 });
 
-test("Split terms are NFKC-normalized and empty for punctuation-only queries", () => {
-  expect(splitSearchTerms("ＡＢＣ")).toEqual(["ABC"]);
+test("Split terms drop a trailing ™ and are empty for punctuation-only queries", () => {
+  expect(splitSearchTerms("Nike™")).toEqual(["Nike"]);
   expect(splitSearchTerms("—!?")).toEqual([]);
 });

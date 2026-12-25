@@ -49,6 +49,7 @@ const searchPage = {
       match: "partial",
       owner: "TERMINAL GOODS LLC",
       registrationNumber: "7000001",
+      respelling: null,
       serialNumber: "70000001",
       sourceTransactionDate: "2026-07-10",
       status: "dead",

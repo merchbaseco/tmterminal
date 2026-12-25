@@ -14,7 +14,7 @@ interface MarkFilters {
 export function markFilterConditions(input: MarkFilters, parameter: (value: string) => string) {
   const conditions: string[] = [];
   if (input.status !== "all") {
-    conditions.push(`m.search_status = ${parameter(input.status)}`);
+    conditions.push(`m.search_status ${input.status === "live" ? "<>" : "="} 'dead'`);
   }
   if (input.type !== "all") {
     conditions.push(`${markTypeSql} = ${parameter(input.type)}`);

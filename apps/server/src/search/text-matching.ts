@@ -1,4 +1,6 @@
-const unicodeWordTokens = /[\p{Letter}\p{Mark}\p{Number}]+/gu;
+// WARNING: the match key turns Ⓝ, 🄽 and № into letters, but \p{Letter} leaves them out. Keep them as words of their own: joined to the next word, NIKEⓇ would hide NIKE.
+const unicodeWordTokens =
+  /[\p{Letter}\p{Mark}\p{Number}]+|(?:(?![\p{Letter}\p{Mark}\p{Number}])[\p{Alphabetic}№℡℻\u3200-\u33FF])+/gu;
 
 export interface TextSpan {
   end: number;
@@ -6,7 +8,7 @@ export interface TextSpan {
   start: number;
 }
 
-function textTokens(text: string) {
+export function textTokens(text: string) {
   return Array.from(text.matchAll(unicodeWordTokens), (match) => ({
     end: match.index + match[0].length,
     start: match.index,
@@ -25,10 +27,7 @@ function allTextSpans(text: string) {
     for (const last of tokens.slice(start)) {
       spans.push({
         end: last.end,
-        normalizedTerm: text
-          .slice(first.start, last.end)
-          .normalize("NFKC")
-          .toLocaleLowerCase("und"),
+        normalizedTerm: text.slice(first.start, last.end).normalize("NFC").toLocaleLowerCase("und"),
         start: first.start,
       });
     }

@@ -4,9 +4,11 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { getTableConfig } from "drizzle-orm/pg-core";
 import postgres from "postgres";
 
 import { migrateDatabase } from "../../src/db/migrate.ts";
+import { mark, markGoodsServices } from "../../src/db/schema.ts";
 import { resetTestDatabase } from "./test-database.ts";
 
 const databaseUrl = process.env.TMTERMINAL_TEST_DATABASE_URL;
@@ -59,7 +61,7 @@ test("creates the perpetual live schema idempotently", async () => {
     select table_name as name from information_schema.tables
     where table_schema = 'public' and table_type = 'BASE TABLE' order by table_name
   `;
-  expect(mark).toEqual({ folded: "café", normalized: "café", status: "unknown" });
+  expect(mark).toEqual({ folded: "cafe", normalized: "café", status: "unknown" });
   expect(tables.map(({ name }) => name)).toEqual(
     expect.arrayContaining([
       "access_projection",
@@ -392,3 +394,32 @@ async function authCleanupState(sql: postgres.Sql) {
   `;
   return state;
 }
+
+test("the migrations build every index the schema declares", async () => {
+  await migrateDatabase(databaseUrl);
+  const built = await database<Array<{ name: string }>>`
+    select indexname as name from pg_indexes where schemaname = 'public'
+  `;
+  const declared = [mark, markGoodsServices].flatMap((table) =>
+    getTableConfig(table).indexes.map(({ config }) => config.name)
+  );
+  expect(declared.length).toBeGreaterThan(15);
+  expect(built.map(({ name }) => name)).toEqual(expect.arrayContaining(declared));
+});
+
+test("rebuilding the match keys refreshes the planner's statistics", async () => {
+  const beforeRebuild = await stageMigrationPrefix(34);
+  await migrateDatabase(databaseUrl, beforeRebuild);
+  await database`
+    insert into mark (
+      serial_number, word_mark, normalization_version, source_product,
+      source_filename, source_sha256, source_physical_record_index
+    ) select (70000000 + n)::text, 'MARK ' || n, 'v1', 'TRTYRAP', 'annual.zip', ${"b".repeat(64)}, n
+    from generate_series(1, 50) n
+  `;
+  await migrateDatabase(databaseUrl);
+  const columns = await database<Array<{ name: string }>>`
+    select attname as name from pg_stats where tablename = 'mark'
+  `;
+  expect(columns.map(({ name }) => name)).toContain("word_mark_folded");
+});

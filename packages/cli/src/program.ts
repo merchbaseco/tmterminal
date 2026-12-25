@@ -257,7 +257,7 @@ export async function parseCli(args: string[], version: string): Promise<ParsedC
 
   program
     .command("screen")
-    .description("Screen listing text against live trademarks")
+    .description("Screen listing text against trademarks that are not dead")
     .option("--text <text>", "Text to inspect; repeat to screen several texts", repeated, [])
     .option("--stdin", "Read one text from stdin")
     .addOption(

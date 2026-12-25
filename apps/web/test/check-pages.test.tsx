@@ -20,6 +20,7 @@ const trademark = {
   markDrawingCode: "4",
   owner: "TERMINAL GOODS LLC",
   registrationNumber: "7000001",
+  respelling: null,
   serialNumber: "70000001",
   sourceTransactionDate: "2026-07-10",
   status: "live" as const,
@@ -31,6 +32,7 @@ const shirtsTrademark = {
   ...trademark,
   owner: "SHIRTS LLC",
   registrationNumber: "7000002",
+  respelling: "SHURTS",
   serialNumber: "70000002",
   wordMark: "SHIRTS",
 };
@@ -98,6 +100,9 @@ test("checks text, filters from its highlight, and opens a canonical result row"
       name: "TERMINAL CLUB, Live, serial number 70000001",
     })
   ).toBeTruthy();
+  expect(screen.getAllByText(/USPTO respelling/u).map((label) => label.textContent)).toEqual([
+    "USPTO respelling: SHURTS",
+  ]);
   expect(inputs).toEqual([
     {
       singular: true,

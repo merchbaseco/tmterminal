@@ -1,7 +1,7 @@
 import type postgres from "postgres";
 
 import type { SearchInput, SearchPage } from "../api/contracts.ts";
-import { foldedMatchKeySql, matchKeySql } from "../db/match-keys.ts";
+import { foldedMatchKeySql, matchKeySql, respelledMarksSql } from "../db/match-keys.ts";
 import { splitSearchTerms } from "../search/search-patterns.ts";
 import { assertDataVersion, readDataSnapshot } from "./data-snapshot.ts";
 import { markFilterConditions, markSummarySql } from "./mark-page.ts";
@@ -12,7 +12,7 @@ function matchQuery(input: SearchInput) {
   const singular = input.mode !== "wildcard" && input.singular;
   if (input.mode === "split") {
     return {
-      join: `join split_terms matched on ${matchKeySql("m.word_mark_folded", singular)} = matched.value`,
+      join: "join matched on matched.serial_number = m.serial_number",
       kind: "'exact'",
       normalized: `split_terms as (
         select distinct on (value) value, rank from (
@@ -20,9 +20,21 @@ function matchQuery(input: SearchInput) {
             (ordinal - 1)::int as rank
           from jsonb_array_elements_text($1::text::jsonb) with ordinality as terms(term, ordinal)
         ) folded_terms where value <> '' order by value, rank
+      ),
+      matched as (
+        select distinct on (serial_number) serial_number, rank, respelling from (
+          select m.serial_number, split_terms.rank, null as respelling
+          from mark m
+          join split_terms on ${matchKeySql("m.word_mark_folded", singular)} = split_terms.value
+          union all
+          select respelled.serial_number, split_terms.rank, respelled.text
+          from ${respelledMarksSql("select value from split_terms", singular)} respelled
+          join split_terms on split_terms.value = respelled.key
+        ) candidates order by serial_number, respelling nulls first, rank
       )`,
       predicate: "true",
       relevanceOrder: "matched.rank, m.serial_number",
+      respelling: "matched.respelling",
       values: [JSON.stringify(splitSearchTerms(input.query))] satisfies QueryValue[],
     };
   }
@@ -37,15 +49,17 @@ function matchQuery(input: SearchInput) {
     `${markValue} like '%' || normalized.${patternColumn} || '%' escape E'\\\\'`;
   const containsKey = singular ? ` or ${contains(key, "key_pattern")}` : "";
   const containsPredicate = `normalized.value <> '' and (${contains(column, "pattern")}${containsKey})`;
-  let predicate = containsPredicate;
+  const respelled = "m.serial_number = any(array(select serial_number from respelled))";
+  const exact = wildcard ? `${key} = normalized.key` : `(${key} = normalized.key or ${respelled})`;
+  let predicate = `(${containsPredicate} or ${respelled})`;
   if (wildcard) {
     predicate = input.query.normalize("NFKC").includes("*")
       ? `${column} like normalized.pattern escape E'\\\\'`
       : `${column} = normalized.value`;
   } else if (input.match === "exact") {
-    predicate = `${key} = normalized.key`;
+    predicate = exact;
   } else if (input.match === "partial") {
-    predicate = `${containsPredicate} and ${key} <> normalized.key`;
+    predicate = `${containsPredicate} and not ${exact}`;
   }
   const escapedLiteral = (literal: string) => `replace(
     replace(replace(${literal}, chr(92), chr(92) || chr(92)), '%', chr(92) || '%'),
@@ -57,7 +71,7 @@ function matchQuery(input: SearchInput) {
 
   return {
     join: "cross join normalized",
-    kind: `case when ${key} = normalized.key then 'exact' else 'partial' end`,
+    kind: `case when ${exact} then 'exact' else 'partial' end`,
     normalized: `query_value as (
         select value, ${matchKeySql("value", singular)} as key
         from (select ${value} as value) query_input
@@ -65,11 +79,23 @@ function matchQuery(input: SearchInput) {
       normalized as (
         select value, key, ${pattern} as pattern, ${escapedLiteral("key")} as key_pattern
         from query_value
-      )`,
+      )${
+        wildcard
+          ? ""
+          : `,
+      respelled as materialized (
+        select * from ${respelledMarksSql("select key from query_value where key <> ''", singular)} hits
+      )`
+      }`,
     predicate,
-    relevanceOrder: `case when ${key} = normalized.key then 0 else 1 end,
+    relevanceOrder: `case when ${key} = normalized.key then 0 when ${exact} then 1 else 2 end,
       similarity(${column}, normalized.value) desc,
       m.serial_number`,
+    respelling: wildcard
+      ? "null"
+      : `case when ${key} <> normalized.key then (
+          select text from respelled where serial_number = m.serial_number limit 1
+        ) end`,
     values: [input.query] satisfies QueryValue[],
   };
 }
@@ -98,10 +124,10 @@ export function buildSearchQueries(input: SearchInput) {
       text: `with ${match.normalized}
         select count(*)::int as total,
           count(*) filter (
-            where m.search_status = 'live' and ${match.kind} = 'exact'
+            where m.search_status <> 'dead' and ${match.kind} = 'exact'
           )::int as "liveExact",
           count(*) filter (
-            where m.search_status = 'live' and ${match.kind} = 'partial'
+            where m.search_status <> 'dead' and ${match.kind} = 'partial'
           )::int as "livePartial"
         from mark m ${match.join} where ${predicate}`,
       values,
@@ -110,7 +136,8 @@ export function buildSearchQueries(input: SearchInput) {
       text: `with ${match.normalized}
         select
           ${markSummarySql},
-          ${match.kind} as match
+          ${match.kind} as match,
+          ${match.respelling} as respelling
         from mark m ${match.join} where ${predicate}
         order by ${orderBy}
         limit ${limitParameter} offset ${offsetParameter}`,
