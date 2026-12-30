@@ -2,6 +2,8 @@ import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { delimiter, join } from "node:path";
 
+import { pruneDeployImages } from "./prune-deploy-images.ts";
+
 const bootstrapName = "DEPLOY_AGENT_PRODUCTION_OP_TOKEN";
 const operatorIdentity = "op://Automation/Production Varlock - Mac Mini/credential";
 const projectName = "tmterminal";
@@ -171,5 +173,9 @@ spawnSync("docker", ["image", "prune", "-f"], {
   env: environment,
   stdio: "inherit",
 });
+
+if (verified.status === 0) {
+  pruneDeployImages(["tmterminal-core", "tmterminal-web"], /^[0-9a-f]{40}$/u);
+}
 
 process.exit(verified.status ?? 1);
