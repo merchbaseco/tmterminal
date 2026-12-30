@@ -23,6 +23,10 @@ Run the `Deploy Stack` workflow with `ref` set to a full commit SHA on `main`. I
 commit. Never run a commit older than the database's migrations, and never delete volumes. A failed
 migration leaves the API and worker stopped: fix forward with a new commit.
 
+After a deploy passes its checks, the mini keeps only the images containers use plus the newest other
+`tmterminal-core` and `tmterminal-web` SHA tag, and removes older ones. A rollback deploy rebuilds
+its image, so it doesn't need the old tag.
+
 The mini can't build by hand. It has no access to the install credentials.
 
 ## When a USPTO file is stuck
